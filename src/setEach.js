@@ -9,7 +9,7 @@
 function setEach (obj, iterate, context) {
   if (obj) {
     obj.forEach(function (v, k, o) {
-      iterate.call(context || obj, v, k, o)
+      iterate.call(context, v, k, o)
     })
   }
   return obj

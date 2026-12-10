@@ -1,4 +1,4 @@
-var objectToString = require('./staticObjectToString')
+var staticObjectToString = require('./staticObjectToString')
 
 function getCativeCtor (val, args) {
   var Ctor = Object.getPrototypeOf(val).constructor
@@ -25,7 +25,7 @@ function copyValue (val, isDeep) {
     return restArr
   }
 
-  switch (objectToString.call(val)) {
+  switch (staticObjectToString.call(val)) {
     case '[object Object]': {
       var restObj = Object.create(Object.getPrototypeOf(val))
       var keys = Object.keys(val)

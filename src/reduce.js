@@ -13,19 +13,18 @@ function reduce (array, callback, initialValue) {
     return
   }
   var isInitialVal = arguments.length > 2
-  // 数组快路径：直接委托原生 reduce，callback 以 null 上下文 apply 调用
   if (array.length && array.reduce) {
     var fn = function (previous, item, index) {
       return callback(previous, item, index, array)
     }
     return isInitialVal ? array.reduce(fn, initialValue) : array.reduce(fn)
   }
-  // 对象/类数组：基于 keyList 手动累加
+  // 对象/类数组
   var keyList = keys(array)
   var len = keyList.length
   var index = 0
   var previous = initialValue
-  if (isInitialVal) {
+  if (!isInitialVal) {
     previous = array[keyList[0]]
     index = 1
   }

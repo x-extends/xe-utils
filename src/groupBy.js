@@ -1,3 +1,5 @@
+var helperCreateEmptyObj = require('./helperCreateEmptyObj')
+
 var isEmpty = require('./isEmpty')
 var isObject = require('./isObject')
 var isFunction = require('./isFunction')
@@ -20,11 +22,11 @@ function createiterateEmpty (iterate) {
   */
 function groupBy (obj, iterate, context) {
   var groupKey
-  var result = {}
+  var result = helperCreateEmptyObj()
   if (obj) {
     if (iterate && isObject(iterate)) {
       iterate = createiterateEmpty(iterate)
-    } else if (!isFunction(iterate)) {
+    } else if (iterate && !isFunction(iterate)) {
       iterate = property(iterate)
     }
     each(obj, function (val, key) {

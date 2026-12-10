@@ -1,3 +1,3 @@
-var objectToString = Object.prototype.toString
+var staticObjectToString = Object.prototype.toString
 
-module.exports = objectToString
+module.exports = staticObjectToString

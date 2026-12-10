@@ -14,15 +14,29 @@ var toFixed = require('./toFixed')
 var toNumberString = require('./toNumberString')
 var assign = require('./assign')
 
+// 千分位分隔正则缓存
+var commafyREs = {}
+// 去除已有逗号的正则
+var commaRE = /,/g
+
+function getCommafyRE (spaceNumber) {
+  var re = commafyREs[spaceNumber]
+  if (!re) {
+    re = commafyREs[spaceNumber] = new RegExp('(?=(?!(\\b))(.{' + spaceNumber + '})+$)', 'g')
+  }
+  return re
+}
+
 /**
   * 千分位分隔符、小数点
   *
   * @param {String/Number} num 数值
   * @param {CommafyOptions} options 参数
   * @return {String}
- */
+  */
 function commafy (num, options) {
-  var opts = assign({}, setupDefaults.commafyOptions, options)
+  // 无 options 时不再创建新对象；有 options 时与原逻辑完全一致
+  var opts = options ? assign({}, setupDefaults.commafyOptions, options) : (setupDefaults.commafyOptions || {})
   var optDigits = opts.digits
   var isNum = isNumber(num)
   var rest, result, isNegative, intStr, floatStr
@@ -36,12 +50,12 @@ function commafy (num, options) {
       intStr = helperStringSubstring(intStr, 1, intStr.length)
     }
   } else {
-    rest = helperStringReplace(toValueString(num), /,/g, '')
+    rest = helperStringReplace(toValueString(num), commaRE, '')
     result = rest ? [rest] : []
     intStr = result[0]
   }
   if (result.length) {
-    return (isNegative ? '-' : '') + helperStringReplace(intStr, new RegExp('(?=(?!(\\b))(.{' + (opts.spaceNumber || 3) + '})+$)', 'g'), (opts.separator || ',')) + (floatStr ? ('.' + floatStr) : '')
+    return (isNegative ? '-' : '') + helperStringReplace(intStr, getCommafyRE(opts.spaceNumber || 3), (opts.separator || ',')) + (floatStr ? ('.' + floatStr) : '')
   }
   return rest
 }

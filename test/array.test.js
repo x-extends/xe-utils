@@ -1023,6 +1023,7 @@ describe('Array functions', () => {
   })
 
   test('reduce()', () => {
+  // ---- falsy / 非容器输入 ----
     expect(
       XEUtils.reduce()
     ).toEqual(undefined)
@@ -1050,12 +1051,23 @@ describe('Array functions', () => {
     expect(
       XEUtils.reduce(null, (previous, item) => previous + item)
     ).toEqual(undefined)
+
+    // ---- 空容器：无初始值返回 undefined（当前契约，不抛错） ----
     expect(
       XEUtils.reduce({}, (previous, item) => previous + item)
-    ).toEqual(XEUtils.reduce({}, (previous, item) => previous + item))
+    ).toBe(undefined)
     expect(
       XEUtils.reduce([], (previous, item) => previous + item)
-    ).toEqual(XEUtils.reduce({}, (previous, item) => previous + item))
+    ).toBe(undefined)
+    // 空容器 + 初始值：直接返回初始值
+    expect(
+      XEUtils.reduce({}, (previous, item) => previous + item, 10)
+    ).toBe(10)
+    expect(
+      XEUtils.reduce([], (previous, item) => previous + item, 10)
+    ).toBe(10)
+
+    // ---- 数组路径（原生 reduce 存在时走快路径） ----
     expect(
       XEUtils.reduce([22, 66, 88], (previous, item) => previous + item)
     ).toEqual(176)
@@ -1065,6 +1077,74 @@ describe('Array functions', () => {
     expect(
       XEUtils.reduce([{ num: 11 }, { num: 22 }, { num: 33 }], (previous, item) => previous + item.num, 0)
     ).toEqual(66)
+    // 单元素
+    expect(
+      XEUtils.reduce([5], (previous, item) => previous + item)
+    ).toBe(5)
+    expect(
+      XEUtils.reduce([5], (previous, item) => previous + item, 10)
+    ).toBe(15)
+
+    // ---- 对象路径（无原生 reduce，走手动累加，验证 isInitialVal 修复） ----
+    // 无初始值：previous 取第一个值，从第二个开始
+    expect(
+      XEUtils.reduce({ a: 1, b: 2, c: 3 }, (previous, item) => previous + item)
+    ).toBe(6)
+    // 有初始值：previous 从初始值开始，从第一个元素开始
+    expect(
+      XEUtils.reduce({ a: 1, b: 2 }, (previous, item) => previous + item, 10)
+    ).toBe(13)
+    // 单元素对象
+    expect(
+      XEUtils.reduce({ a: 5 }, (previous, item) => previous + item)
+    ).toBe(5)
+    expect(
+      XEUtils.reduce({ a: 5 }, (previous, item) => previous + item, 10)
+    ).toBe(15)
+
+    // ---- 类数组路径（arguments 无原生 reduce，走手动累加） ----
+    function makeArgs () { return arguments }
+    expect(
+      XEUtils.reduce(makeArgs(1, 2, 3), (previous, item) => previous + item)
+    ).toBe(6)
+    expect(
+      XEUtils.reduce(makeArgs(1, 2, 3), (previous, item) => previous + item, 10)
+    ).toBe(16)
+
+    // ---- callback 参数签名：数组路径 (previous, item, index, array) ----
+    const arrayCalls = []
+    XEUtils.reduce([10, 20, 30], (previous, item, index, arr) => {
+      arrayCalls.push([previous, item, index, arr.length])
+      return previous + item
+    }, 0)
+    expect(arrayCalls).toEqual([
+      [0, 10, 0, 3],
+      [10, 20, 1, 3],
+      [30, 30, 2, 3]
+    ])
+
+    // ---- callback 参数签名：对象路径第三参是序号，不是键 ----
+    const objectCalls = []
+    XEUtils.reduce({ x: 1, y: 2 }, (previous, item, index) => {
+      objectCalls.push([previous, item, index])
+      return previous + item
+    }, 0)
+    expect(objectCalls).toEqual([
+      [0, 1, 0],
+      [1, 2, 1]
+    ])
+
+    // ---- 无初始值时对象路径起点：第一个元素不参与首轮回调 ----
+    const noInitCalls = []
+    XEUtils.reduce({ a: 1, b: 2, c: 3 }, (previous, item) => {
+      noInitCalls.push([previous, item])
+      return previous + item
+    })
+    // 首轮 previous 已是 a=1，从 b=2 开始回调，共 2 次
+    expect(noInitCalls).toEqual([
+      [1, 2],
+      [3, 3]
+    ])
   })
 
   test('copyWithin()', () => {
@@ -1257,6 +1337,7 @@ describe('Array functions', () => {
   })
 
   test('flatten()', () => {
+  // ---- falsy / 非数组输入 ----
     expect(
       XEUtils.flatten()
     ).toEqual([])
@@ -1270,7 +1351,16 @@ describe('Array functions', () => {
       XEUtils.flatten(0)
     ).toEqual([])
     expect(
+      XEUtils.flatten(NaN)
+    ).toEqual([])
+    expect(
+      XEUtils.flatten(false)
+    ).toEqual([])
+    expect(
       XEUtils.flatten('')
+    ).toEqual([])
+    expect(
+      XEUtils.flatten('abc')
     ).toEqual([])
     expect(
       XEUtils.flatten([])
@@ -1279,11 +1369,30 @@ describe('Array functions', () => {
       XEUtils.flatten({})
     ).toEqual([])
     expect(
+      XEUtils.flatten({ 0: 1, 1: 2, length: 2 })
+    ).toEqual([])
+    expect(
       XEUtils.flatten(/\d/)
     ).toEqual([])
     expect(
       XEUtils.flatten(function () { })
     ).toEqual([])
+    expect(
+      XEUtils.flatten(new Set([1, 2]))
+    ).toEqual([])
+    expect(
+      XEUtils.flatten(new Map())
+    ).toEqual([])
+
+    // ---- 一维数组：原样返回内容 ----
+    expect(
+      XEUtils.flatten([1, 2, 3])
+    ).toEqual([1, 2, 3])
+    expect(
+      XEUtils.flatten([])
+    ).toEqual([])
+
+    // ---- 浅层展开（deep 不传 / false） ----
     expect(
       XEUtils.flatten([[1, 2, 3], [4, 5, 6], [7, 8]])
     ).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
@@ -1291,11 +1400,83 @@ describe('Array functions', () => {
       XEUtils.flatten([1, [2, [3, [4]], 5]])
     ).toEqual([1, 2, [3, [4]], 5])
     expect(
+      XEUtils.flatten([[1], [2], [3]])
+    ).toEqual([1, 2, 3])
+    expect(
+      XEUtils.flatten([[], [], []])
+    ).toEqual([])
+    expect(
+      XEUtils.flatten([1, [], 2, [], 3])
+    ).toEqual([1, 2, 3])
+
+    // ---- deep 参数为各种 falsy：都按浅层处理 ----
+    expect(
+      XEUtils.flatten([1, [2, [3]]], false)
+    ).toEqual([1, 2, [3]])
+    expect(
+      XEUtils.flatten([1, [2, [3]]], 0)
+    ).toEqual([1, 2, [3]])
+    expect(
+      XEUtils.flatten([1, [2, [3]]], null)
+    ).toEqual([1, 2, [3]])
+    expect(
+      XEUtils.flatten([1, [2, [3]]], undefined)
+    ).toEqual([1, 2, [3]])
+    expect(
+      XEUtils.flatten([1, [2, [3]]], '')
+    ).toEqual([1, 2, [3]])
+
+    // ---- deep 参数为 truthy：全部展开 ----
+    expect(
       XEUtils.flatten([1, [2, [3, [4]], 5]], true)
     ).toEqual([1, 2, 3, 4, 5])
     expect(
+      XEUtils.flatten([1, [2, [3]]], 1)
+    ).toEqual([1, 2, 3])
+    expect(
+      XEUtils.flatten([1, [2, [3]]], 'true')
+    ).toEqual([1, 2, 3])
+
+    // ---- 深层嵌套 ----
+    expect(
       XEUtils.flatten([1, [2, [3, [4]], [[[5], [6, [7]]]]]], true)
     ).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(
+      XEUtils.flatten([[[[[1]]]]], true)
+    ).toEqual([1])
+    expect(
+      XEUtils.flatten([[], [[]], [[[]]]], true)
+    ).toEqual([])
+
+    // ---- 混合类型：只展开数组，其他原样保留 ----
+    expect(
+      XEUtils.flatten([null, undefined, [1, 2], 'a', [true, false]])
+    ).toEqual([null, undefined, 1, 2, 'a', true, false])
+    const obj = { a: 1 }
+    expect(
+      XEUtils.flatten([[obj], [obj]])
+    ).toEqual([obj, obj])
+    // 对象引用应保留，不深拷贝
+    const flat = XEUtils.flatten([[obj]])
+    expect(flat[0]).toBe(obj)
+
+    // ---- 返回的是新数组，不修改原数组 ----
+    const src = [1, [2, 3], [4, [5]]]
+    const srcCopy = JSON.parse(JSON.stringify(src))
+    const flatArr = XEUtils.flatten(src)
+    expect(flatArr).not.toBe(src)
+    expect(src).toEqual(srcCopy)
+    expect(src[1]).toEqual([2, 3])
+
+    const src2 = [1, [2, 3]]
+    const flatDeep = XEUtils.flatten(src2, true)
+    expect(flatDeep).not.toBe(src2)
+    expect(src2).toEqual([1, [2, 3]])
+
+    // ---- 空数组引用：返回 []，不等于原数组 ----
+    const empty = []
+    expect(XEUtils.flatten(empty)).toEqual([])
+    expect(XEUtils.flatten(empty)).not.toBe(empty)
   })
 
   test('toArray()', () => {

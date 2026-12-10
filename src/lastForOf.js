@@ -1,5 +1,5 @@
 var isArray = require('./isArray')
-var keys = require('./hasOwnProp')
+var keys = require('./keys')
 
 /**
   * 已废弃

@@ -24,7 +24,7 @@ function getYearDay (date) {
     var day = helperDateGetDate(date)
 
     // 基础天数：直接读取静态常量数组
-    let totalDays = daysBeforeMonth[month] + day
+    var totalDays = daysBeforeMonth[month] + day
 
     // 闰年补偿：利用短路优化，1月和2月直接跳过取模运算
     if (month > 1 && helperHasLeapYear(year)) {

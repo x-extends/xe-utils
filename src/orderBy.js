@@ -13,6 +13,10 @@ var ORDER_PROP_DESC = 'desc'
 
 // '' < 数字 < 字符 < null < undefined
 function handleSort (v1, v2) {
+  // 相等必须返回 0（含 null === null、undefined === undefined），
+  if (v1 === v2) {
+    return 0
+  }
   if (isUndefined(v1)) {
     return 1
   }
@@ -69,7 +73,6 @@ function orderBy (arr, fieldConfs, context) {
   }
 
   // 单次遍历：预计算所有排序键（Schwartzian 变换），比较时零取值开销
-  // arr.length 非数字（如 -1/0/123/{}）时按 0 处理，与官方 map 行为一致返回 []
   var rawLen = arr.length
   var listLen = isNumber(rawLen) ? rawLen : 0
   var list = new Array(listLen)
@@ -87,7 +90,6 @@ function orderBy (arr, fieldConfs, context) {
   }
 
   // 从最后一条规则向前链式构建多字段比较器
-  // 用工厂函数锁定每层的 idx/orderDesc/next，避免循环变量共享导致闭包互相污染
   function makeCompare (idx, orderDesc, next) {
     return function (item1, item2) {
       var k1 = item1.keys[idx]

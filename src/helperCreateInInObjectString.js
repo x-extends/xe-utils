@@ -1,8 +1,8 @@
-var objectToString = require('./staticObjectToString')
+var staticObjectToString = require('./staticObjectToString')
 
 function helperCreateInInObjectString (type) {
   return function (obj) {
-    return '[object ' + type + ']' === objectToString.call(obj)
+    return '[object ' + type + ']' === staticObjectToString.call(obj)
   }
 }
 

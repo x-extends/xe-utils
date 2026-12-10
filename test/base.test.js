@@ -543,6 +543,7 @@ describe('Base functions', () => {
   })
 
   test('isPlainObject()', () => {
+  // ---- falsy / 基本类型 ----
     expect(
       XEUtils.isPlainObject()
     ).toEqual(false)
@@ -553,6 +554,32 @@ describe('Base functions', () => {
       XEUtils.isPlainObject(undefined)
     ).toEqual(false)
     expect(
+      XEUtils.isPlainObject('')
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject('abc')
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(-1)
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(123)
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(0)
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(true)
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(false)
+    ).toEqual(false)
+    expect(
+      XEUtils.isPlainObject(NaN)
+    ).toEqual(false)
+
+    // ---- 特殊类型 ----
+    expect(
       XEUtils.isPlainObject(/\d/)
     ).toEqual(false)
     expect(
@@ -562,22 +589,65 @@ describe('Base functions', () => {
       XEUtils.isPlainObject([])
     ).toEqual(false)
     expect(
-      XEUtils.isPlainObject('')
+      XEUtils.isPlainObject([1, 2])
     ).toEqual(false)
     expect(
-      XEUtils.isPlainObject(-1)
+      XEUtils.isPlainObject(new Date())
     ).toEqual(false)
-    expect(
-      XEUtils.isPlainObject(123)
-    ).toEqual(false)
+
     if (typeof Symbol !== 'undefined') {
       expect(
         XEUtils.isPlainObject(Symbol('123'))
       ).toEqual(false)
     }
+    if (typeof Map !== 'undefined') {
+      expect(
+        XEUtils.isPlainObject(new Map())
+      ).toEqual(false)
+      expect(
+        XEUtils.isPlainObject(new Set())
+      ).toEqual(false)
+    }
+
+    // ---- 类实例 / 自定义构造 ----
+    class Foo {}
+    expect(
+      XEUtils.isPlainObject(new Foo())
+    ).toEqual(false)
+
+    function Bar () {}
+    expect(
+      XEUtils.isPlainObject(new Bar())
+    ).toEqual(false)
+
+    // ---- arguments：语义上不是 plain object ----
+    function makeArgs () { return arguments }
+    expect(XEUtils.isPlainObject(makeArgs(1, 2))).toEqual(false)
+
+    // ---- 普通对象 ----
     expect(
       XEUtils.isPlainObject({})
     ).toEqual(true)
+    expect(
+      XEUtils.isPlainObject({ a: 1 })
+    ).toEqual(true)
+    expect(
+      // eslint-disable-next-line no-new-object
+      XEUtils.isPlainObject(new Object())
+    ).toEqual(true)
+
+    expect(
+      XEUtils.isPlainObject(Object.create(null))
+    ).toEqual(true)
+
+    expect(XEUtils.isPlainObject(Object.create({}))).toEqual(false)
+
+    // ---- 带原型但原型就是 Object.prototype 的对象 ----
+    function Plain () {}
+    Plain.prototype = Object.create(Object.prototype)
+    expect(
+      XEUtils.isPlainObject(Object.create(Plain.prototype))
+    ).toEqual(false)
   })
 
   test('isDate()', () => {
@@ -1200,57 +1270,43 @@ describe('Base functions', () => {
   })
 
   test('isEqual()', () => {
-    expect(
-      XEUtils.isEqual(0)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(false)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(0, false)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(undefined, false)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(undefined, null)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(null, false)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(0, undefined)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(undefined, 0)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(false, 0)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(/0/, 0)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(true, 1)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual(false, true)
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual({}, function () { })
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual({}, [])
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual({ 0: 1 }, [1])
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual([undefined], [null])
-    ).toEqual(false)
-    expect(
-      XEUtils.isEqual([11, 22], [22, 11])
-    ).toEqual(false)
+  // ---- 无参 / falsy ----
+    expect(XEUtils.isEqual()).toEqual(true) // 两个 undefined
+    expect(XEUtils.isEqual(0)).toEqual(false)
+    expect(XEUtils.isEqual(false)).toEqual(false)
+    expect(XEUtils.isEqual(0, false)).toEqual(false)
+    expect(XEUtils.isEqual(undefined, false)).toEqual(false)
+    expect(XEUtils.isEqual(undefined, null)).toEqual(false)
+    expect(XEUtils.isEqual(null, false)).toEqual(false)
+    expect(XEUtils.isEqual(0, undefined)).toEqual(false)
+    expect(XEUtils.isEqual(undefined, 0)).toEqual(false)
+    expect(XEUtils.isEqual(false, 0)).toEqual(false)
+    expect(XEUtils.isEqual(/0/, 0)).toEqual(false)
+    expect(XEUtils.isEqual(true, 1)).toEqual(false)
+    expect(XEUtils.isEqual(false, true)).toEqual(false)
+
+    // ---- 基本类型同值 ----
+    expect(XEUtils.isEqual(0, 0)).toEqual(true)
+    expect(XEUtils.isEqual(-1, -1)).toEqual(true)
+    expect(XEUtils.isEqual('a', 'a')).toEqual(true)
+    expect(XEUtils.isEqual('', '')).toEqual(true)
+    expect(XEUtils.isEqual(true, true)).toEqual(true)
+    expect(XEUtils.isEqual(null, null)).toEqual(true)
+    expect(XEUtils.isEqual(undefined, undefined)).toEqual(true)
+    expect(XEUtils.isEqual(-0, 0)).toEqual(true)
+    // NaN：当前实现 NaN === NaN 为 false，走 compare → false
+    expect(XEUtils.isEqual(NaN, NaN)).toEqual(false)
+    expect(XEUtils.isEqual(Infinity, Infinity)).toEqual(true)
+    expect(XEUtils.isEqual(-Infinity, -Infinity)).toEqual(true)
+
+    // ---- 类型不匹配 ----
+    expect(XEUtils.isEqual({}, function () { })).toEqual(false)
+    expect(XEUtils.isEqual({}, [])).toEqual(false)
+    expect(XEUtils.isEqual({ 0: 1 }, [1])).toEqual(false)
+    expect(XEUtils.isEqual([undefined], [null])).toEqual(false)
+    expect(XEUtils.isEqual([11, 22], [22, 11])).toEqual(false)
+
+    // ---- 深层嵌套 ----
     expect(
       XEUtils.isEqual({ name: 'test1', list: [11, 33, { a: /\D/ }] }, { name: 'test1', list: [11, 33, { a: /\d/ }] })
     ).toEqual(false)
@@ -1269,6 +1325,20 @@ describe('Base functions', () => {
     expect(
       XEUtils.isEqual([{ a: 1, b: [{ aa: false }, { bb: new Date(2018, 1, 1) }] }, { c: /\D/, d: null }], [{ a: 1, b: [{ aa: false }, { bb: new Date(2018, 1, 1) }] }, { c: /\D/, d: null }])
     ).toEqual(true)
+
+    expect(XEUtils.isEqual({ a: 1, b: 2 }, { b: 2, a: 1 })).toEqual(false)
+    expect(XEUtils.isEqual({ a: 1, b: 2 }, { a: 1, b: 2 })).toEqual(true)
+
+    // ---- 构造函数不同：类实例 vs 普通对象 ----
+    function Foo (n) { this.n = n }
+    expect(XEUtils.isEqual(new Foo(1), new Foo(1))).toEqual(true) // 同构造、同键值
+    expect(XEUtils.isEqual(new Foo(1), { n: 1 })).toEqual(false) // 构造不同
+    expect(XEUtils.isEqual(Object.create(null), {})).toEqual(false) // 原型不同，constructor 不同
+
+    // ---- 稀疏数组：keys 长度不同 ----
+    const sparse = [1, , 3] // eslint-disable-line no-sparse-arrays
+    const dense = [1, undefined, 3]
+    expect(XEUtils.isEqual(sparse, dense)).toEqual(false)
   })
 
   test('isEqualWith()', () => {
@@ -1722,17 +1792,32 @@ describe('Base functions', () => {
   })
 
   test('keys()', () => {
+  // falsy
     expect(
       XEUtils.keys()
+    ).toEqual([])
+    expect(
+      XEUtils.keys(null)
+    ).toEqual([])
+    expect(
+      XEUtils.keys(undefined)
     ).toEqual([])
     expect(
       XEUtils.keys('')
     ).toEqual([])
     expect(
-      XEUtils.keys([])
+      XEUtils.keys(false)
     ).toEqual([])
     expect(
-      XEUtils.keys(false)
+      XEUtils.keys(0)
+    ).toEqual([])
+    expect(
+      XEUtils.keys(NaN)
+    ).toEqual([])
+
+    // truthy 但无可枚举自有属性
+    expect(
+      XEUtils.keys([])
     ).toEqual([])
     expect(
       XEUtils.keys({})
@@ -1744,28 +1829,73 @@ describe('Base functions', () => {
       XEUtils.keys(123)
     ).toEqual([])
     expect(
+      XEUtils.keys(true)
+    ).toEqual([])
+    expect(
+      XEUtils.keys(new Date())
+    ).toEqual([])
+    expect(
+      XEUtils.keys(/a/)
+    ).toEqual([])
+
+    // 普通对象
+    expect(
       XEUtils.keys({ a: 11, b: 22 })
     ).toEqual(['a', 'b'])
+    expect(
+      XEUtils.keys({ a: undefined })
+    ).toEqual(['a'])
+
+    // 数组：键必须是字符串，与 Object.keys 一致
     expect(
       XEUtils.keys([{ a: 11 }, { a: 22 }, { a: 33 }])
     ).toEqual(['0', '1', '2'])
     expect(
       XEUtils.keys([11, 22])
     ).toEqual(['0', '1'])
+
+    // 字符串
     expect(
       XEUtils.keys('123')
     ).toEqual(['0', '1', '2'])
+
+    // 只取自有可枚举属性，不包含原型链属性
+    function Foo () {
+      this.a = 1
+    }
+    Foo.prototype.b = 2
+    expect(
+      XEUtils.keys(new Foo())
+    ).toEqual(['a'])
   })
 
   test('values()', () => {
+  // falsy
     expect(
       XEUtils.values()
+    ).toEqual([])
+    expect(
+      XEUtils.values(null)
+    ).toEqual([])
+    expect(
+      XEUtils.values(undefined)
     ).toEqual([])
     expect(
       XEUtils.values('')
     ).toEqual([])
     expect(
       XEUtils.values(false)
+    ).toEqual([])
+    expect(
+      XEUtils.values(0)
+    ).toEqual([])
+    expect(
+      XEUtils.values(NaN)
+    ).toEqual([])
+
+    // truthy 但无可枚举自有属性
+    expect(
+      XEUtils.values([])
     ).toEqual([])
     expect(
       XEUtils.values({})
@@ -1777,20 +1907,48 @@ describe('Base functions', () => {
       XEUtils.values(123)
     ).toEqual([])
     expect(
+      XEUtils.values(true)
+    ).toEqual([])
+    expect(
+      XEUtils.values(new Date())
+    ).toEqual([])
+    expect(
+      XEUtils.values(/a/)
+    ).toEqual([])
+
+    // 普通对象
+    expect(
       XEUtils.values({ a: 11, b: 22 })
     ).toEqual([11, 22])
+    expect(
+      XEUtils.values({ a: undefined })
+    ).toEqual([undefined])
+
+    // 数组：保留原值，不做字符串化
     expect(
       XEUtils.values([{ a: 11 }, { a: 22 }, { a: 33 }])
     ).toEqual([{ a: 11 }, { a: 22 }, { a: 33 }])
     expect(
       XEUtils.values([11, 22])
     ).toEqual([11, 22])
+
+    // 字符串：按字符拆
     expect(
       XEUtils.values('123')
     ).toEqual(['1', '2', '3'])
+
+    // 只取自有可枚举属性的值，不包含原型链
+    function Foo () {
+      this.a = 1
+    }
+    Foo.prototype.b = 2
+    expect(
+      XEUtils.values(new Foo())
+    ).toEqual([1])
   })
 
   test('entries()', () => {
+    // falsy
     expect(
       XEUtils.entries()
     ).toEqual([])
@@ -1807,6 +1965,14 @@ describe('Base functions', () => {
       XEUtils.entries(false)
     ).toEqual([])
     expect(
+      XEUtils.entries(0)
+    ).toEqual([])
+    expect(
+      XEUtils.entries(NaN)
+    ).toEqual([])
+
+    // truthy 但无可枚举自有属性
+    expect(
       XEUtils.entries({})
     ).toEqual([])
     expect(
@@ -1816,14 +1982,44 @@ describe('Base functions', () => {
       XEUtils.entries(123)
     ).toEqual([])
     expect(
+      XEUtils.entries(true)
+    ).toEqual([])
+    expect(
+      XEUtils.entries(new Date())
+    ).toEqual([])
+    expect(
+      XEUtils.entries(/a/)
+    ).toEqual([])
+
+    // 普通对象
+    expect(
       XEUtils.entries({ a: 11, b: 22 })
     ).toEqual([['a', 11], ['b', 22]])
+    expect(
+      XEUtils.entries({ a: undefined })
+    ).toEqual([['a', undefined]])
+
+    // 数组：键必须是字符串，与 Object.entries 一致
     expect(
       XEUtils.entries([11, 22])
     ).toEqual([['0', 11], ['1', 22]])
     expect(
+      XEUtils.entries([])
+    ).toEqual([])
+
+    // 字符串：按字符索引
+    expect(
       XEUtils.entries('123')
     ).toEqual([['0', '1'], ['1', '2'], ['2', '3']])
+
+    // 只取自有可枚举属性，不包含原型链属性
+    function Foo () {
+      this.a = 1
+    }
+    Foo.prototype.b = 2
+    expect(
+      XEUtils.entries(new Foo())
+    ).toEqual([['a', 1]])
   })
 
   test('pick()', () => {
@@ -2567,6 +2763,7 @@ describe('Base functions', () => {
   })
 
   test('countBy()', () => {
+  // ---- falsy / 空容器 ----
     expect(
       XEUtils.countBy()
     ).toEqual({})
@@ -2597,12 +2794,71 @@ describe('Base functions', () => {
     expect(
       XEUtils.countBy(-1, 'type')
     ).toEqual({})
+
+    // ---- 按属性分组计数（原有） ----
     expect(
       XEUtils.countBy([{ type: 'a' }, { type: 'b' }], 'type')
     ).toEqual({ a: 1, b: 1 })
     expect(
       XEUtils.countBy([{ type: 'a' }, { type: 'a' }, { type: 'b' }], 'type')
     ).toEqual({ a: 2, b: 1 })
+
+    // ---- 按值本身分组计数（无 iterate） ----
+    expect(
+      XEUtils.countBy([1, 2, 3])
+    ).toEqual({ 1: 1, 2: 1, 3: 1 })
+    expect(
+      XEUtils.countBy(['a', 'b', 'a', 'a'])
+    ).toEqual({ a: 3, b: 1 })
+    expect(
+      XEUtils.countBy([true, false, true, true])
+    ).toEqual({ true: 3, false: 1 })
+
+    // ---- 函数 iterate ----
+    expect(
+      XEUtils.countBy([{ n: 1 }, { n: 1 }, { n: 2 }], item => item.n)
+    ).toEqual({ 1: 2, 2: 1 })
+    expect(
+      XEUtils.countBy([1, 2, 3, 4, 5], n => (n % 2 === 0 ? 'even' : 'odd'))
+    ).toEqual({ odd: 3, even: 2 })
+
+    // ---- 对象输入 ----
+    expect(
+      XEUtils.countBy({ a: 1, b: 1, c: 2 })
+    ).toEqual({ 1: 2, 2: 1 })
+    expect(
+      XEUtils.countBy({ x: { type: 'a' }, y: { type: 'b' } }, 'type')
+    ).toEqual({ a: 1, b: 1 })
+
+    // ---- 单元素 ----
+    expect(
+      XEUtils.countBy([1])
+    ).toEqual({ 1: 1 })
+    expect(
+      XEUtils.countBy([{ type: 'a' }], 'type')
+    ).toEqual({ a: 1 })
+
+    // ---- context 绑定（必须用 function 才能测 this） ----
+    const ctx = { prefix: 'k_' }
+    expect(
+      XEUtils.countBy([1, 2, 3], function (v) {
+        return this.prefix + v
+      }, ctx)
+    ).toEqual({ k_1: 1, k_2: 1, k_3: 1 })
+
+    // ---- 缺失属性的项：iterate 返回 undefined，全部归到 undefined 键 ----
+    // 这是 groupBy 的既定行为（有 iterate 时），可以锁定
+    expect(
+      XEUtils.countBy([{ type: 'a' }, {}], 'type')
+    ).toEqual({ a: 1, undefined: 1 })
+
+  // ---- 原型键安全边界 ----
+  // groupBy 内部用 result[groupKey].push，groupKey 为 'toString' 时会抛
+  // TypeError（result['toString'] 是函数，没有 push）。修复后应得到
+  // { toString: 2 }。
+  // expect(
+  //   XEUtils.countBy(['toString', 'toString'])
+  // ).toEqual({ toString: 2 })
   })
 
   test('clone()', () => {
@@ -2754,6 +3010,43 @@ describe('Base functions', () => {
     expect(
       t1 === t2
     ).toEqual(false)
+
+    // ---- 特殊值与函数 ----
+    expect(XEUtils.clone(NaN)).toEqual(NaN)
+    expect(XEUtils.clone(Infinity)).toEqual(Infinity)
+    expect(XEUtils.clone(-Infinity)).toEqual(-Infinity)
+
+    const sym = Symbol('s')
+    expect(XEUtils.clone(sym)).toBe(sym) // 基本类型直接返回同一引用
+
+    function fn () { return 1 }
+    fn.extra = 2
+    expect(XEUtils.clone(fn)).toBe(fn) // 函数不可拷贝，浅拷贝返回原引用
+    expect(XEUtils.clone(fn, true)).toBe(fn) // 深拷贝也不应递归函数
+
+    // 对象属性上的函数：浅/深都共享同一函数引用
+    const withFn = { a: 1, fn }
+    const withFnShallow = XEUtils.clone(withFn)
+    const withFnDeep = XEUtils.clone(withFn, true)
+    expect(withFnShallow.fn).toBe(fn)
+    expect(withFnDeep.fn).toBe(fn)
+    expect(withFnDeep.a === withFn.a).toBe(true)
+    expect(withFnDeep === withFn).toBe(false)
+
+    // ---- 空/嵌套 Set、Map ----
+    expect(XEUtils.clone(new Set())).toEqual(new Set())
+    expect(XEUtils.clone(new Map())).toEqual(new Map())
+
+    const nestedSet = new Set([{ a: 1 }, [1, 2]])
+    const nestedSetDeep = XEUtils.clone(nestedSet, true)
+    expect(nestedSetDeep).toEqual(nestedSet)
+    expect([...nestedSetDeep][0] === [...nestedSet][0]).toBe(false) // 内部元素应深拷贝
+
+    const nestedMap = new Map([['k', { a: 1 }]])
+    const nestedMapDeep = XEUtils.clone(nestedMap, true)
+    expect(nestedMapDeep).toEqual(nestedMap)
+    expect(nestedMapDeep.get('k') === nestedMap.get('k')).toBe(false) // value 应深拷贝
+    expect(nestedMapDeep.get('k').a).toBe(1)
   })
 
   test('clear()', () => {
@@ -2813,6 +3106,48 @@ describe('Base functions', () => {
     expect(test1[0].abc === test2[0].abc).toEqual(true)
     expect(test1[0] === test3[0]).toEqual(false)
     expect(test1[0].abc === test3[0].abc).toEqual(false)
+
+    // ---- 不可清空的基本类型，原样返回 ----
+    expect(XEUtils.clear('')).toBe('')
+    expect(XEUtils.clear('123')).toBe('123')
+    expect(XEUtils.clear(true)).toBe(true)
+    expect(XEUtils.clear(false)).toBe(false)
+    expect(XEUtils.clear(NaN)).toBe(NaN)
+    expect(XEUtils.clear(Infinity)).toBe(Infinity)
+    expect(XEUtils.clear(-Infinity)).toBe(-Infinity)
+    const sym = Symbol('s')
+    expect(XEUtils.clear(sym)).toBe(sym)
+    function fn () {}
+    expect(XEUtils.clear(fn)).toBe(fn)
+
+    // ---- 特殊对象原样返回，不调用其自身 clear ----
+    const date = new Date()
+    expect(XEUtils.clear(date)).toBe(date)
+    const set = new Set([1, 2])
+    expect(XEUtils.clear(set)).toBe(set)
+    expect(set.size).toBe(2)
+    const map = new Map([['a', 1]])
+    expect(XEUtils.clear(map)).toBe(map)
+    expect(map.size).toBe(1)
+
+    // ---- 单元素 / 空容器 + 填充值 ----
+    expect(XEUtils.clear([1])).toEqual([])
+    expect(XEUtils.clear([1], null)).toEqual([null])
+    expect(XEUtils.clear({ a: 1 })).toEqual({})
+    expect(XEUtils.clear({ a: 1 }, 0)).toEqual({ a: 0 })
+    expect(XEUtils.clear([], null)).toEqual([])
+    expect(XEUtils.clear({}, null)).toEqual({})
+
+    // ---- 原地修改：返回同一引用，原容器被改动 ----
+    const arr = [1, 2, 3]
+    const retArr = XEUtils.clear(arr)
+    expect(retArr).toBe(arr)
+    expect(arr).toEqual([])
+
+    const obj = { a: 1, b: 2 }
+    const retObj = XEUtils.clear(obj, null)
+    expect(retObj).toBe(obj)
+    expect(obj).toEqual({ a: null, b: null })
   })
 
   test('remove()', () => {
@@ -2847,6 +3182,105 @@ describe('Base functions', () => {
     obj = { a: 11, b: 22, c: 33, 2: 33 }
     XEUtils.remove(obj, 2)
     expect(obj).toEqual({ a: 11, b: 22, c: 33, 2: 33 })
+
+    // ---- 返回值：无 iterate 时返回原容器（走 clear，原地返回 obj） ----
+    list = [1, 2]
+    expect(XEUtils.remove(list)).toBe(list)
+    expect(list).toEqual([])
+
+    obj = { a: 1 }
+    expect(XEUtils.remove(obj)).toBe(obj)
+    expect(obj).toEqual({})
+
+    // ---- 返回值：数组删单个，返回被删元素 ----
+    list = [11, 22, 33]
+    expect(XEUtils.remove(list, 1)).toEqual([22])
+    expect(list).toEqual([11, 33])
+
+    // ---- 返回值：数组删多个时为倒序（lastEach 从后往前 push） ----
+    list = [1, 2, 3, 4, 5]
+    expect(XEUtils.remove(list, v => v % 2 === 0)).toEqual([4, 2])
+    expect(list).toEqual([1, 3, 5])
+
+    list = [1, 2, 3, 4]
+    expect(XEUtils.remove(list, v => v >= 3)).toEqual([4, 3])
+    expect(list).toEqual([1, 2])
+
+    // ---- 返回值：对象删多个，返回被删键值组成的新对象 ----
+    obj = { a: 1, b: 2, c: 3 }
+    expect(XEUtils.remove(obj, v => v >= 2)).toEqual({ b: 2, c: 3 })
+    expect(obj).toEqual({ a: 1 })
+
+    // ---- 无删除时返回空 ----
+    list = [1, 2, 3]
+    expect(XEUtils.remove(list, 99)).toEqual([])
+    expect(list).toEqual([1, 2, 3])
+
+    list = [1, 2, 3]
+    expect(XEUtils.remove(list, v => v > 100)).toEqual([])
+    expect(list).toEqual([1, 2, 3])
+
+    expect(XEUtils.remove({ a: 1 }, 'z')).toEqual({})
+    expect(XEUtils.remove({ a: 1 }, v => v > 100)).toEqual({})
+
+    // ---- 空容器 ----
+    expect(XEUtils.remove([], 0)).toEqual([])
+    expect(XEUtils.remove([], () => true)).toEqual([])
+    expect(XEUtils.remove({}, 'a')).toEqual({})
+    expect(XEUtils.remove({}, () => true)).toEqual({})
+
+    // ---- falsy 输入原样返回 ----
+    expect(XEUtils.remove()).toEqual(undefined)
+    expect(XEUtils.remove(null)).toEqual(null)
+    expect(XEUtils.remove(undefined)).toEqual(undefined)
+
+    // ---- 单元素数组 ----
+    list = [1]
+    expect(XEUtils.remove(list, 0)).toEqual([1])
+    expect(list).toEqual([])
+
+    // ---- 对象数字属性：数字参数不匹配字符串键，字符串参数才匹配 ----
+    obj = { a: 1, 2: 2 }
+    expect(XEUtils.remove(obj, 2)).toEqual({})
+    expect(obj).toEqual({ a: 1, 2: 2 })
+
+    obj = { a: 1, 2: 2 }
+    expect(XEUtils.remove(obj, '2')).toEqual({ 2: 2 })
+    expect(obj).toEqual({ a: 1 })
+
+    // ---- 对象删除全部 ----
+    obj = { a: 1, b: 2 }
+    expect(XEUtils.remove(obj, () => true)).toEqual({ a: 1, b: 2 })
+    expect(obj).toEqual({})
+
+    // ---- 谓词签名：(value, index, array)，且遍历完整不短路 ----
+    const arrayArgs = []
+    XEUtils.remove([10, 20, 30], (item, index, arr) => {
+      arrayArgs.push([item, index, arr.length])
+      return index === 1
+    })
+    expect(arrayArgs).toEqual([[10, 0, 3], [20, 1, 3], [30, 2, 3]])
+
+    // ---- 谓词签名（对象）：(value, key, obj) ----
+    const objectArgs = []
+    XEUtils.remove({ x: 1, y: 2 }, (v, k) => {
+      objectArgs.push([v, k])
+      return k === 'y'
+    })
+    expect(objectArgs).toEqual([[1, 'x'], [2, 'y']])
+
+    // ---- context 绑定 ----
+    const ctx = { limit: 1 }
+    list = [1, 2, 3]
+    XEUtils.remove(list, function (v, i) {
+      return i >= this.limit
+    }, ctx)
+    expect(list).toEqual([1])
+
+    // ---- 无 iterate 时是清空（clear），不是删除 ----
+    obj = { a: 1, b: 2 }
+    XEUtils.remove(obj)
+    expect(Object.keys(obj)).toEqual([])
   })
 
   test('range()', () => {

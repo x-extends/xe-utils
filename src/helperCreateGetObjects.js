@@ -2,19 +2,34 @@ var each = require('./each')
 
 function helperCreateGetObjects (name, getIndex) {
   var proMethod = Object[name]
+
+  if (proMethod) {
+    return function (obj) {
+      return obj ? proMethod(obj) : []
+    }
+  }
+
+  var getItem
+  if (getIndex > 1) {
+    getItem = function (value, key) {
+      return ['' + key, value]
+    }
+  } else if (getIndex === 1) {
+    getItem = function (value, key) {
+      return '' + key
+    }
+  } else {
+    getItem = function (value) {
+      return value
+    }
+  }
+
   return function (obj) {
     var result = []
     if (obj) {
-      if (proMethod) {
-        return proMethod(obj)
-      }
-      each(obj, getIndex > 1
-        ? function (key) {
-          result.push(['' + key, obj[key]])
-        }
-        : function () {
-          result.push(arguments[getIndex])
-        })
+      each(obj, function (value, key) {
+        result.push(getItem(value, key))
+      })
     }
     return result
   }

@@ -1,4 +1,3 @@
-var helperStringIndexOf = require('./helperStringIndexOf')
 var helperStringSubstring = require('./helperStringSubstring')
 
 var toValueString = require('./toValueString')
@@ -9,11 +8,13 @@ var toValueString = require('./toValueString')
   * @param {String} str 字符串
   * @param {String/Number} val 值
   * @param {Number} startIndex 开始索引
-  * @return {String}
+  * @return {Boolean}
   */
 function startsWith (str, val, startIndex) {
   var rest = toValueString(str)
-  return helperStringIndexOf(arguments.length === 1 ? rest : helperStringSubstring(rest, startIndex), val) === 0
+  var position = arguments.length < 3 || startIndex == null ? 0 : Math.min(Math.max(Math.floor(startIndex) || 0, 0), rest.length)
+  var search = String(val)
+  return helperStringSubstring(rest, position, position + search.length) === search
 }
 
 module.exports = startsWith
