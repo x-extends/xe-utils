@@ -497,6 +497,44 @@ describe('String functions', () => {
     expect(XEUtils.kebabCase('a_bC')).toEqual('a_b-c')
     expect(XEUtils.kebabCase('test-case_name')).toEqual('test-case_name')
 
+    // ---- 连续大写字母与缩写词 ----
+    expect(XEUtils.kebabCase('useHTML')).toEqual('use-html')
+    expect(XEUtils.kebabCase('useXML')).toEqual('use-xml')
+    expect(XEUtils.kebabCase('useURL')).toEqual('use-url')
+    expect(XEUtils.kebabCase('useAPI')).toEqual('use-api')
+    expect(XEUtils.kebabCase('useHTTP')).toEqual('use-http')
+
+    expect(XEUtils.kebabCase('useXMLParser')).toEqual('use-xml-parser')
+    expect(XEUtils.kebabCase('useHTMLParser')).toEqual('use-html-parser')
+    expect(XEUtils.kebabCase('parseURLValue')).toEqual('parse-url-value')
+    expect(XEUtils.kebabCase('getHTTPResponse')).toEqual('get-http-response')
+    expect(XEUtils.kebabCase('parseJSONData')).toEqual('parse-json-data')
+
+    // 单个大写字母与缩写词混合
+    expect(XEUtils.kebabCase('useAHTML')).toEqual('use-ahtml')
+    expect(XEUtils.kebabCase('useABHTML')).toEqual('use-abhtml')
+    expect(XEUtils.kebabCase('aHTML')).toEqual('a-html')
+    expect(XEUtils.kebabCase('aaHTML')).toEqual('aa-html')
+
+    // ---- 连字符与大小写组合 ----
+    expect(XEUtils.kebabCase('helloWorld-ABC')).toEqual('hello-world-abc')
+    expect(XEUtils.kebabCase('hello-World')).toEqual('hello-world')
+    expect(XEUtils.kebabCase('hello--World')).toEqual('hello-world')
+    expect(XEUtils.kebabCase('HELLO-world')).toEqual('hello-world')
+    expect(XEUtils.kebabCase('ABC-DEF')).toEqual('abc-def')
+    expect(XEUtils.kebabCase('abc-DEF-ghi')).toEqual('abc-def-ghi')
+    expect(XEUtils.kebabCase('fooBAR-baz')).toEqual('foo-bar-baz')
+    expect(XEUtils.kebabCase('foo--BAR---baz')).toEqual('foo-bar-baz')
+
+    // ---- 大小写交替 ----
+    expect(XEUtils.kebabCase('aBc')).toEqual('a-bc')
+    expect(XEUtils.kebabCase('abCd')).toEqual('ab-cd')
+    expect(XEUtils.kebabCase('abcDef')).toEqual('abc-def')
+    expect(XEUtils.kebabCase('aBCd')).toEqual('a-b-cd')
+    expect(XEUtils.kebabCase('abCDe')).toEqual('ab-c-de')
+    expect(XEUtils.kebabCase('aBcDeFg')).toEqual('a-bc-de-fg')
+    expect(XEUtils.kebabCase('getUserID')).toEqual('get-user-id')
+    expect(XEUtils.kebabCase('myURLParser')).toEqual('my-url-parser')
     // ---- 补充：数字与字母的边界 ----
     // 已有 '123ABC' → '123-abc' 锁定「数字 → 大写」插连字符
     // 小写和数字相邻不插连字符

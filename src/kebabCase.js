@@ -25,7 +25,7 @@ function replacerCase1 (text, prevLower, rest) {
     var upper = m[1]
     var nextLower = m[2]
     var upperLen = upper.length
-    if (upperLen > 1) {
+    if (upperLen > 1 && nextLower) {
       result += '-' + helperStringLowerCase(helperStringSubstring(upper, 0, upperLen - 1)) + '-' + helperStringLowerCase(helperStringSubstring(upper, upperLen - 1, upperLen)) + nextLower
     } else {
       result += '-' + helperStringLowerCase(upper) + nextLower
