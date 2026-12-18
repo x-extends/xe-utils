@@ -1,116 +1,113 @@
-const fs = require('fs')
-const path = require('path')
+/**
+ * 一键清理当前项目根目录：
+ *   - node_modules 目录
+ *   - dist 目录
+ *   - .eslintcache 文件
+ *   - package-lock.json
+ *   - pnpm-lock.yaml
+ *   - *.zip 文件（docs_*.zip、i18n.zip 等所有 zip 产物）
+ */
+const fsp = require('node:fs/promises')
+const path = require('node:path')
 
-const config = require('./build-config')
-const { ROOT, PROTECTED } = require('./clean-dir')
+const root = path.resolve(__dirname, '..')
 
-const DRY_RUN = process.argv.includes('--dry-run')
+/** 根目录下固定清理项 */
+const targets = [
+  { name: 'node_modules', isDir: true },
+  { name: 'es', isDir: true },
+  { name: 'dist', isDir: true },
+  { name: 'lib', isDir: true },
+  { name: '.eslintcache', isDir: false },
+  { name: 'package-lock.json', isDir: false },
+  { name: 'pnpm-lock.yaml', isDir: false }
+]
 
-function walkSrc (dir, out = []) {
-  for (const name of fs.readdirSync(dir)) {
-    const full = path.join(dir, name)
-    const stat = fs.statSync(full)
-    if (stat.isDirectory()) walkSrc(full, out)
-    else out.push(path.relative(config.srcDir, full))
-  }
-  return out
-}
+/** 根目录下按扩展名匹配清理 */
+const zipExt = '.zip'
 
-// ---------- 1. 清根目录副本 ----------
-
-function cleanRootCopies () {
-  const { srcDir, rootDir } = config
-
-  if (!fs.existsSync(srcDir)) {
-    console.log('[clean-all] src 不存在，跳过根目录副本清理')
-    return { removed: 0, skipped: 0 }
-  }
-
-  const relPaths = walkSrc(srcDir)
-  let removed = 0
-  let skipped = 0
-
-  for (const rel of relPaths) {
-    if (rel.startsWith('..') || path.isAbsolute(rel)) {
-      skipped++
-      continue
+/** 计算目录总大小 */
+async function dirSize (dir) {
+  let total = 0
+  try {
+    const entries = await fsp.readdir(dir, { withFileTypes: true })
+    for (const e of entries) {
+      const full = path.join(dir, e.name)
+      if (e.isDirectory()) {
+        total += await dirSize(full)
+      } else if (e.isFile()) {
+        try {
+          total += (await fsp.stat(full)).size
+        } catch {}
+      }
     }
+  } catch {}
+  return total
+}
 
-    const top = rel.split(path.sep)[0]
-    if (PROTECTED.has(top)) {
-      skipped++
-      continue
+async function main () {
+  const start = Date.now()
+
+  // 1. 固定清单
+  const items = []
+  for (const t of targets) {
+    const full = path.join(root, t.name)
+    try {
+      const stat = await fsp.lstat(full)
+      const size = t.isDir ? await dirSize(full) : stat.size
+      items.push({ name: t.name, full, isDir: t.isDir, size })
+    } catch {
+      // 不存在，跳过
     }
+  }
 
-    const target = path.join(rootDir, rel)
-
-    if (!fs.existsSync(target)) continue
-    const stat = fs.statSync(target)
-    if (!stat.isFile()) continue
-
-    if (DRY_RUN) {
-      console.log(`[clean-all] (dry) ${path.relative(ROOT, target)}`)
-    } else {
-      fs.rmSync(target, { force: true })
-      console.log(`[clean-all] 删除 ${path.relative(ROOT, target)}`)
+  // 2. 根目录 *.zip
+  try {
+    const entries = await fsp.readdir(root, { withFileTypes: true })
+    for (const e of entries) {
+      if (!e.isFile()) continue
+      if (!e.name.toLowerCase().endsWith(zipExt)) continue
+      const full = path.join(root, e.name)
+      try {
+        const stat = await fsp.stat(full)
+        items.push({ name: e.name, full, isDir: false, size: stat.size })
+      } catch {}
     }
-    removed++
+  } catch {}
+
+  if (items.length === 0) {
+    console.log('没有需要清理的内容')
+    return
   }
 
-  return { removed, skipped }
+  const totalBytes = items.reduce((sum, it) => sum + it.size, 0)
+
+  // 3. 打印清单
+  console.log(`清理 ${items.length} 项：`)
+  for (const it of items) {
+    const mb = (it.size / 1024 / 1024).toFixed(2)
+    console.log(`  ${it.isDir ? '📁' : '📄'} ${it.name}  (${mb} MB)`)
+  }
+  console.log(`\n合计 ${(totalBytes / 1024 / 1024).toFixed(2)} MB\n`)
+
+  // 4. 删除
+  let ok = 0
+  let errs = 0
+  for (const it of items) {
+    try {
+      await fsp.rm(it.full, { recursive: true, force: true, maxRetries: 3 })
+      ok++
+    } catch (err) {
+      errs++
+      console.error(`❌ 删除失败：${it.name} — ${err?.message ?? err}`)
+    }
+  }
+
+  console.log(`完成 ${ok}/${items.length}，失败 ${errs}，耗时 ${Date.now() - start}ms`)
+  if (errs) process.exit(1)
 }
 
-// ---------- 2. 删除构建产物目录 ----------
-
-function removeDir (dir) {
-  const abs = path.resolve(dir)
-  const rel = path.relative(ROOT, abs)
-
-  if (!rel || rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
-    throw new Error(`[clean-all] 拒绝删除（不在项目内）: ${abs}`)
-  }
-
-  const top = rel.split(path.sep)[0]
-  if (PROTECTED.has(top)) {
-    throw new Error(`[clean-all] 拒绝删除（受保护目录）: ${abs}`)
-  }
-
-  if (!fs.existsSync(abs)) {
-    console.log(`[clean-all] ${rel} 不存在，跳过`)
-    return false
-  }
-
-  if (DRY_RUN) {
-    console.log(`[clean-all] (dry) 删除目录 ${rel}${path.sep}`)
-    return true
-  }
-
-  fs.rmSync(abs, { recursive: true, force: true })
-  console.log(`[clean-all] 删除目录 ${rel}${path.sep}`)
-  return true
-}
-
-function cleanDirs () {
-  const dirs = [config.libDir, config.esDir, config.outDir]
-  for (const dir of dirs) {
-    removeDir(dir)
-  }
-}
-
-// ---------- 主流程 ----------
-
-function main () {
-  console.log(DRY_RUN ? '[clean-all] 预演模式，不实际删除' : '[clean-all] 开始清理')
-
-  const rootResult = cleanRootCopies()
-  cleanDirs()
-
-  const verb = DRY_RUN ? '将删除' : '已删除'
-  console.log(
-    `[clean-all] 根目录副本：${verb} ${rootResult.removed} 个文件` +
-    (rootResult.skipped ? `，跳过 ${rootResult.skipped} 个` : '')
-  )
-  console.log(DRY_RUN ? '[clean-all] 预演完成' : '[clean-all] 清理完成')
-}
-
-main()
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

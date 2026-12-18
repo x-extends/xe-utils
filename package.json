@@ -20,6 +20,7 @@
     "test:tz:berlin": "cross-env TZ=Europe/Berlin jest",
     "test:tz:ny": "cross-env TZ=America/New_York jest",
     "test:all-tz": "npm run lib && npm run test:tz:utc && npm run test:tz:shanghai && npm run test:tz:berlin && npm run test:tz:ny",
+    "clean:build": "node scripts/clean-build",
     "clean:all": "node scripts/clean-all"
   },
   "files": [

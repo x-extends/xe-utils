@@ -1,14 +1,15 @@
 .DS_Store
 .history
+.tsconfig.build-dts.json
 node_modules
+/lib_temp
+/packages_temp
 /dist
 /es
 /lib
 /docs
 package-lock.json
 yarn.lock
-/*.js
-/*.d.ts
 
 # local env files
 .env.local
