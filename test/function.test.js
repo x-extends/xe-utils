@@ -11,6 +11,8 @@ describe('Function functions', () => {
     expect(
       [11, 22, 33].map(XEUtils.noop)
     ).toEqual([undefined, undefined, undefined])
+    expect(XEUtils.noop()).toEqual(undefined)
+    expect(XEUtils.noop(11, 22)).toEqual(undefined)
   })
 
   test('delay()', () => {
@@ -22,6 +24,46 @@ describe('Function functions', () => {
 
     jest.advanceTimersByTime(300)
     expect(result).toEqual('test11')
+    jest.useRealTimers()
+  })
+
+  test('delay() 边界', () => {
+    jest.useFakeTimers()
+    // 未到时间不触发
+    let result = null
+    XEUtils.delay(function (a, b) {
+      result = [a, b]
+    }, 200, 'x', 'y')
+    jest.advanceTimersByTime(199)
+    expect(result).toEqual(null)
+    jest.advanceTimersByTime(1)
+    expect(result).toEqual(['x', 'y'])
+
+    // wait 为 0
+    let zeroResult = null
+    XEUtils.delay(function () {
+      zeroResult = 'done'
+    }, 0)
+    expect(zeroResult).toEqual(null)
+    jest.advanceTimersByTime(0)
+    expect(zeroResult).toEqual('done')
+
+    // 返回值可被 clearTimeout 取消
+    let cancelResult = null
+    const timer = XEUtils.delay(function () {
+      cancelResult = 'run'
+    }, 100)
+    clearTimeout(timer)
+    jest.advanceTimersByTime(500)
+    expect(cancelResult).toEqual(null)
+
+    // 无额外参数
+    let noArgs = null
+    XEUtils.delay(function (...args) {
+      noArgs = args
+    }, 10)
+    jest.advanceTimersByTime(10)
+    expect(noArgs).toEqual([])
     jest.useRealTimers()
   })
 
@@ -79,6 +121,200 @@ describe('Function functions', () => {
     expect(
       rest(333)
     ).toEqual('test = 222')
+  })
+
+  test('before() 返回值与参数累积', () => {
+    const calls = []
+    const wrapper = XEUtils.before(3, function (rests, ...args) {
+      calls.push([rests.slice(), args])
+      return 'cb'
+    })
+    // 包装函数没有返回值
+    expect(wrapper('a', 11)).toEqual(undefined)
+    expect(wrapper('b', 22)).toEqual(undefined)
+    // runCount >= count 后不再触发回调
+    expect(wrapper('c', 33)).toEqual(undefined)
+    expect(wrapper('d', 44)).toEqual(undefined)
+    // 首参为历史首参累积数组（含本次），后接本次 arguments
+    expect(calls).toEqual([
+      [['a'], ['a', 11]],
+      [['a', 'b'], ['b', 22]]
+    ])
+    // count=1 时一次都不触发
+    const calls2 = []
+    const wrapper2 = XEUtils.before(1, () => calls2.push(1))
+    wrapper2()
+    wrapper2()
+    expect(calls2).toEqual([])
+  })
+
+  test('after() 返回值与参数累积', () => {
+    const calls = []
+    const wrapper = XEUtils.after(2, function (rests, ...args) {
+      calls.push([rests.slice(), args])
+      return 'cb'
+    })
+    // 未达次数不触发，包装函数返回 undefined
+    expect(wrapper('a', 11)).toEqual(undefined)
+    expect(calls).toEqual([])
+    expect(wrapper('b', 22)).toEqual(undefined)
+    expect(wrapper('c', 33)).toEqual(undefined)
+    // 达到次数后每次都触发；rests 只累积前 count 次的首参
+    expect(calls).toEqual([
+      [['a', 'b'], ['b', 22]],
+      [['a', 'b'], ['c', 33]]
+    ])
+  })
+
+  test('bind() 绑定参数追加在调用参数之后', () => {
+    const fn = XEUtils.bind(function (...args) {
+      return args
+    }, null, 'p1', 'p2')
+    // 与 lodash 相反：绑定参数追加在调用参数之后
+    expect(fn('q1', 'q2')).toEqual(['q1', 'q2', 'p1', 'p2'])
+    expect(fn()).toEqual(['p1', 'p2'])
+    // this 绑定
+    const ctx = { name: 'ctx' }
+    const fn2 = XEUtils.bind(function (val) {
+      return this === ctx ? val : 'wrong'
+    }, ctx)
+    expect(fn2(123)).toEqual(123)
+    // 返回值透传
+    const fn3 = XEUtils.bind(function () {
+      return 'rest'
+    }, null)
+    expect(fn3()).toEqual('rest')
+  })
+
+  test('once() 只执行一次与额外参数', () => {
+    let count = 0
+    const fn = XEUtils.once(function (...args) {
+      count++
+      return args
+    }, null, 'p')
+    // 额外参数同样追加在调用参数之后
+    expect(fn('q')).toEqual(['q', 'p'])
+    expect(fn('x')).toEqual(['q', 'p'])
+    expect(count).toEqual(1)
+    // 首次结果为 undefined 也缓存，不再执行
+    let count2 = 0
+    const fn2 = XEUtils.once(function () {
+      count2++
+    })
+    expect(fn2()).toEqual(undefined)
+    expect(fn2()).toEqual(undefined)
+    expect(count2).toEqual(1)
+  })
+
+  test('debounce() 取消防抖', () => {
+    jest.useFakeTimers()
+    let count = 0
+    let lastArgs = null
+    const cb = XEUtils.debounce(function (...args) {
+      count++
+      lastArgs = args
+    }, 300)
+    // 未调用时 cancel 返回 false
+    expect(cb.cancel()).toEqual(false)
+    cb('a')
+    jest.advanceTimersByTime(200)
+    cb('b')
+    jest.advanceTimersByTime(200)
+    // 仍在等待中，未触发
+    expect(count).toEqual(0)
+    // 有待触发定时器时 cancel 返回 true
+    expect(cb.cancel()).toEqual(true)
+    jest.advanceTimersByTime(1000)
+    expect(count).toEqual(0)
+    expect(lastArgs).toEqual(null)
+    // cancel 后可重新触发，使用最后一次调用的参数
+    cb('c')
+    jest.advanceTimersByTime(300)
+    expect(count).toEqual(1)
+    expect(lastArgs).toEqual(['c'])
+    jest.useRealTimers()
+  })
+
+  test('debounce() boolean 参数与 leading 触发', () => {
+    jest.useFakeTimers()
+    // options 为 true 等价 { leading: true, trailing: false }
+    let count = 0
+    let lastArgs = null
+    const cb = XEUtils.debounce(function (...args) {
+      count++
+      lastArgs = args
+    }, 300, true)
+    cb('a')
+    // leading 立即触发
+    expect(count).toEqual(1)
+    expect(lastArgs).toEqual(['a'])
+    cb('b')
+    jest.advanceTimersByTime(300)
+    // trailing 关闭，不再触发
+    expect(count).toEqual(1)
+    expect(lastArgs).toEqual(['a'])
+    // 静默期后再次调用重新 leading 触发
+    cb('c')
+    expect(count).toEqual(2)
+    expect(lastArgs).toEqual(['c'])
+
+    // options 为 false 等价 { leading: false, trailing: true }
+    let count2 = 0
+    const cb2 = XEUtils.debounce(function () {
+      count2++
+    }, 300, false)
+    cb2()
+    expect(count2).toEqual(0)
+    jest.advanceTimersByTime(300)
+    expect(count2).toEqual(1)
+
+    // 非函数回调没有 cancel 方法
+    const cb3 = XEUtils.debounce(null, 100)
+    expect(cb3.cancel).toEqual(undefined)
+    jest.useRealTimers()
+  })
+
+  test('throttle() 取消节流', () => {
+    jest.useFakeTimers()
+    let count = 0
+    const cb = XEUtils.throttle(function () {
+      count++
+    }, 300)
+    // 未调用时 cancel 返回 false
+    expect(cb.cancel()).toEqual(false)
+    // 默认 leading 立即触发
+    cb()
+    expect(count).toEqual(1)
+    cb()
+    cb()
+    expect(count).toEqual(1)
+    // leading 触发后存在待回收定时器，cancel 返回 true
+    expect(cb.cancel()).toEqual(true)
+    jest.advanceTimersByTime(1000)
+    // trailing 被取消
+    expect(count).toEqual(1)
+    // cancel 后可重新触发
+    cb()
+    expect(count).toEqual(2)
+    cb.cancel()
+    jest.useRealTimers()
+  })
+
+  test('throttle() leading:false 时首次不立即触发', () => {
+    jest.useFakeTimers()
+    let count = 0
+    let lastArgs = null
+    const cb = XEUtils.throttle(function (...args) {
+      count++
+      lastArgs = args
+    }, 300, { leading: false, trailing: true })
+    cb('a')
+    expect(count).toEqual(0)
+    jest.advanceTimersByTime(300)
+    expect(count).toEqual(1)
+    expect(lastArgs).toEqual(['a'])
+    cb.cancel()
+    jest.useRealTimers()
   })
 
   test('debounce()', () => {

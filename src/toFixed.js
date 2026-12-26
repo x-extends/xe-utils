@@ -15,6 +15,10 @@ var helperNumberOffsetPoint = require('./helperNumberOffsetPoint')
   */
 function toFixed (num, digits, awayZero) {
   digits = digits >> 0
+  // 负精度无意义，钳制为 0，避免产生 '123.' 之类的尾随小数点
+  if (digits < 0) {
+    digits = 0
+  }
   var str = toValueString(round(num, digits, awayZero))
   var nums = str.split('.')
   var intStr = nums[0]

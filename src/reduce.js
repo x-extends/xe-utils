@@ -9,10 +9,10 @@ var keys = require('./keys')
   * @return {Number}
   */
 function reduce (array, callback, initialValue) {
-  if (!array) {
-    return
-  }
   var isInitialVal = arguments.length > 2
+  if (!array) {
+    return isInitialVal ? initialValue : undefined
+  }
   if (array.length && array.reduce) {
     var fn = function (previous, item, index) {
       return callback(previous, item, index, array)

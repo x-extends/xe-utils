@@ -20,8 +20,15 @@ function handleSort (v1, v2) {
   if (isUndefined(v1)) {
     return 1
   }
+  if (isUndefined(v2)) {
+    return -1
+  }
+  // null 大于一切非 undefined 值；两个方向必须反对称，否则排序结果不稳定
   if (isNull(v1)) {
-    return isUndefined(v2) ? -1 : 1
+    return 1
+  }
+  if (isNull(v2)) {
+    return -1
   }
   return v1 && v1.localeCompare ? v1.localeCompare(v2) : (v1 > v2 ? 1 : -1)
 }

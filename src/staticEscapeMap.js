@@ -3,8 +3,7 @@ var staticEscapeMap = {
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
-  "'": '&#x27;',
-  '`': '&#x60;'
+  "'": '&#39;'
 }
 
 module.exports = staticEscapeMap

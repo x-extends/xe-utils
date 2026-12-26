@@ -26,6 +26,24 @@ describe('Number functions', () => {
     expect(
       rest >= -5 && rest <= 5
     ).toEqual(true)
+    for (let i = 0; i < 200; i++) {
+      rest = XEUtils.random()
+      expect(Number.isInteger(rest) && rest >= 0 && rest <= 9).toEqual(true)
+      rest = XEUtils.random(3, 6)
+      expect(Number.isInteger(rest) && rest >= 3 && rest <= 6).toEqual(true)
+      rest = XEUtils.random(-5, 5)
+      expect(Number.isInteger(rest) && rest >= -5 && rest <= 5).toEqual(true)
+    }
+    const hits = {}
+    for (let i = 0; i < 500; i++) {
+      rest = XEUtils.random(0, 1)
+      expect(rest === 0 || rest === 1).toEqual(true)
+      hits[rest] = true
+    }
+    expect(hits[0] && hits[1]).toEqual(true)
+    expect(XEUtils.random(10, 10)).toEqual(10)
+    expect(XEUtils.random(5, 3)).toEqual(5)
+    expect(XEUtils.random(2.5, 1)).toEqual(2.5)
   })
 
   test('min()', () => {
@@ -44,6 +62,11 @@ describe('Number functions', () => {
     expect(
       XEUtils.min([{ a: 33 }, { a: 11 }, { a: 44 }], item => item.a)
     ).toEqual({ a: 11 })
+    expect(XEUtils.min([NaN, 1])).toBeNaN()
+    expect(XEUtils.min([])).toEqual(undefined)
+    expect(XEUtils.min([1, '2', 3])).toEqual(1)
+    expect(XEUtils.min(['10', '9'])).toEqual('10')
+    expect(XEUtils.min([null, undefined])).toEqual(undefined)
   })
 
   test('max()', () => {
@@ -62,6 +85,11 @@ describe('Number functions', () => {
     expect(
       XEUtils.max([{ a: 33 }, { a: 11 }, { a: 44 }], item => item.a)
     ).toEqual({ a: 44 })
+    expect(XEUtils.max([NaN, 1])).toBeNaN()
+    expect(XEUtils.max([])).toEqual(undefined)
+    expect(XEUtils.max([1, '2', 3])).toEqual(3)
+    expect(XEUtils.max(['2', 1])).toEqual('2')
+    expect(XEUtils.max([null, undefined])).toEqual(undefined)
   })
 
   test('commafy()', () => {
@@ -176,6 +204,20 @@ describe('Number functions', () => {
     expect(
       XEUtils.commafy('cdabcdabcdabcdabcd', { spaceNumber: 4, separator: ' ' })
     ).toEqual('cd abcd abcd abcd abcd')
+    expect(XEUtils.commafy()).toEqual('')
+    expect(XEUtils.commafy('')).toEqual('')
+    expect(XEUtils.commafy(NaN)).toEqual('0')
+    expect(XEUtils.commafy(-0)).toEqual('0')
+    expect(XEUtils.commafy(0.5)).toEqual('1')
+    // ±Infinity 与布尔值不做千分位格式化
+    expect(XEUtils.commafy(Infinity)).toEqual('Infinity')
+    expect(XEUtils.commafy(-Infinity)).toEqual('-Infinity')
+    expect(XEUtils.commafy(true)).toEqual('true')
+    expect(XEUtils.commafy(false)).toEqual('false')
+    expect(XEUtils.commafy('1,000')).toEqual('1,000')
+    expect(XEUtils.commafy(1234.5678, { digits: 2 })).toEqual('1,234.57')
+    expect(XEUtils.commafy(-1234.5678, { digits: 2 })).toEqual('-1,234.57')
+    expect(XEUtils.commafy(999.999, { digits: 2 })).toEqual('1,000.00')
   })
 
   test('round()', () => {
@@ -332,6 +374,17 @@ describe('Number functions', () => {
     expect(
       XEUtils.round('-923e-8', 10)
     ).toEqual(-0.00000923)
+    expect(XEUtils.round(NaN)).toEqual(0)
+    expect(XEUtils.round(undefined)).toEqual(0)
+    expect(XEUtils.round(Infinity)).toEqual(Infinity)
+    expect(XEUtils.round(-Infinity)).toEqual(-Infinity)
+    expect(XEUtils.round(1.005, 2)).toEqual(1.01)
+    expect(XEUtils.round(2.675, 2)).toEqual(2.68)
+    expect(XEUtils.round(-1.005, 2)).toEqual(-1.01)
+    expect(XEUtils.round(-1.2345, 3)).toEqual(-1.235)
+    expect(XEUtils.round(1234.5, -2)).toEqual(1235)
+    expect(XEUtils.round(-1.5)).toEqual(-1)
+    expect(Object.is(XEUtils.round(-0.5), -0)).toEqual(true)
   })
 
   test('ceil()', () => {
@@ -503,6 +556,11 @@ describe('Number functions', () => {
     expect(
       XEUtils.ceil('-923e-8', 10)
     ).toEqual(-0.00000923)
+    expect(XEUtils.ceil(NaN)).toEqual(0)
+    expect(XEUtils.ceil(undefined)).toEqual(0)
+    expect(XEUtils.ceil(1234.5, -2)).toEqual(1235)
+    expect(XEUtils.ceil(1.001, 2)).toEqual(1.01)
+    expect(XEUtils.ceil(-1.5)).toEqual(-1)
   })
 
   test('floor()', () => {
@@ -635,6 +693,11 @@ describe('Number functions', () => {
     expect(
       XEUtils.floor('-923e-8', 10)
     ).toEqual(-0.00000923)
+    expect(XEUtils.floor(NaN)).toEqual(0)
+    expect(XEUtils.floor(undefined)).toEqual(0)
+    expect(XEUtils.floor(1234.5, -2)).toEqual(1234)
+    expect(XEUtils.floor(1.009, 2)).toEqual(1)
+    expect(XEUtils.floor(-0.5)).toEqual(-1)
   })
 
   test('toFixed()', () => {
@@ -776,6 +839,20 @@ describe('Number functions', () => {
     expect(
       XEUtils.toFixed(1.004, 30)
     ).toEqual('1.004000000000000000000000000000')
+    expect(XEUtils.toFixed(NaN)).toEqual('0')
+    expect(XEUtils.toFixed(NaN, 2)).toEqual('0.00')
+    expect(XEUtils.toFixed(undefined, 2)).toEqual('0.00')
+    expect(XEUtils.toFixed(Infinity)).toEqual('Infinity')
+    expect(XEUtils.toFixed(0.5)).toEqual('1')
+    expect(XEUtils.toFixed(-0.5)).toEqual('0')
+    expect(XEUtils.toFixed(1.005, 2)).toEqual('1.01')
+    expect(XEUtils.toFixed(2.675, 2)).toEqual('2.68')
+    expect(XEUtils.toFixed(-1.005, 2)).toEqual('-1.01')
+    expect(XEUtils.toFixed(1.005, 2, false)).toEqual('1.01')
+    expect(XEUtils.toFixed('12px', 2)).toEqual('12.00')
+    // 负精度钳制为 0
+    expect(XEUtils.toFixed(123.456, -1)).toEqual('123')
+    expect(XEUtils.toFixed(123.5, -2)).toEqual('124')
   })
 
   test('toNumberString()', () => {
@@ -866,6 +943,13 @@ describe('Number functions', () => {
     expect(
       Number(XEUtils.toNumberString(25.36e-16))
     ).toEqual(25.36e-16)
+    expect(XEUtils.toNumberString(null)).toEqual('null')
+    expect(XEUtils.toNumberString(undefined)).toEqual('undefined')
+    expect(XEUtils.toNumberString(NaN)).toEqual('NaN')
+    expect(XEUtils.toNumberString(Infinity)).toEqual('Infinity')
+    expect(XEUtils.toNumberString(-Infinity)).toEqual('-Infinity')
+    expect(XEUtils.toNumberString(true)).toEqual('true')
+    expect(XEUtils.toNumberString(-1e-7)).toEqual('-0.0000001')
   })
 
   test('toNumber()', () => {
@@ -908,6 +992,23 @@ describe('Number functions', () => {
     expect(
       XEUtils.toNumber('12456456.66663')
     ).toEqual(12456456.66663)
+    expect(XEUtils.toNumber()).toEqual(0)
+    expect(XEUtils.toNumber(null)).toEqual(0)
+    expect(XEUtils.toNumber('')).toEqual(0)
+    expect(XEUtils.toNumber(NaN)).toEqual(0)
+    expect(XEUtils.toNumber('0x10')).toEqual(0)
+    expect(XEUtils.toNumber('0b10')).toEqual(0)
+    expect(XEUtils.toNumber('0o10')).toEqual(0)
+    expect(XEUtils.toNumber('12px')).toEqual(12)
+    expect(XEUtils.toNumber([1, 2])).toEqual(1)
+    expect(XEUtils.toNumber(' 12 ')).toEqual(12)
+    expect(XEUtils.toNumber('1e3')).toEqual(1000)
+    expect(XEUtils.toNumber('+5')).toEqual(5)
+    expect(XEUtils.toNumber('.5')).toEqual(0.5)
+    expect(XEUtils.toNumber('5.')).toEqual(5)
+    expect(XEUtils.toNumber('007')).toEqual(7)
+    expect(XEUtils.toNumber('12.3.4')).toEqual(12.3)
+    expect(Object.is(XEUtils.toNumber(-0), 0)).toEqual(true)
   })
 
   test('toInteger()', () => {
@@ -947,6 +1048,17 @@ describe('Number functions', () => {
     expect(
       XEUtils.toInteger('16572.3657567')
     ).toEqual(16572)
+    expect(XEUtils.toInteger(NaN)).toEqual(0)
+    expect(XEUtils.toInteger(undefined)).toEqual(0)
+    expect(XEUtils.toInteger(Infinity)).toEqual(0)
+    expect(XEUtils.toInteger(-Infinity)).toEqual(0)
+    expect(Object.is(XEUtils.toInteger(-0), 0)).toEqual(true)
+    expect(XEUtils.toInteger('3.9px')).toEqual(3)
+    expect(XEUtils.toInteger(-3.9)).toEqual(-3)
+    expect(XEUtils.toInteger(-5675.9004)).toEqual(-5675)
+    expect(XEUtils.toInteger('0x10')).toEqual(16)
+    expect(XEUtils.toInteger(1e21)).toEqual(1)
+    expect(XEUtils.toInteger('12,345')).toEqual(12345)
   })
 
   test('add()', () => {
@@ -1010,6 +1122,12 @@ describe('Number functions', () => {
     expect(
       XEUtils.add(1e-7, 1e-3)
     ).toEqual(0.0010001)
+    expect(XEUtils.add(0.1, 0.2)).toEqual(0.3)
+    expect(XEUtils.add('6', '4')).toEqual(10)
+    expect(XEUtils.add(NaN, 1)).toEqual(1)
+    expect(XEUtils.add('a', 1)).toEqual(1)
+    expect(XEUtils.add(undefined, 5)).toEqual(5)
+    expect(XEUtils.add(1.234, 0.006)).toEqual(1.24)
   })
 
   test('subtract()', () => {
@@ -1070,6 +1188,10 @@ describe('Number functions', () => {
     expect(
       XEUtils.subtract(1e-7, 1e-3)
     ).toEqual(-0.0009999)
+    expect(XEUtils.subtract(undefined, 1)).toEqual(-1)
+    expect(XEUtils.subtract(NaN, 1)).toEqual(-1)
+    expect(XEUtils.subtract(0.3, 0.1)).toEqual(0.2)
+    expect(XEUtils.subtract(1, 0.9)).toEqual(0.1)
   })
 
   test('multiply()', () => {
@@ -1136,6 +1258,10 @@ describe('Number functions', () => {
     expect(
       XEUtils.multiply(1e-7, 1e-3)
     ).toEqual(1e-10)
+    expect(XEUtils.multiply(0.1, 0.2)).toEqual(0.02)
+    expect(XEUtils.multiply(NaN, 2)).toEqual(0)
+    expect(XEUtils.multiply(0.07, 100)).toEqual(7)
+    expect(XEUtils.multiply('6', '4')).toEqual(24)
   })
 
   test('divide()', () => {
@@ -1208,5 +1334,10 @@ describe('Number functions', () => {
     expect(
       XEUtils.divide(1e-7, 1e-3)
     ).toEqual(0.0001)
+    expect(XEUtils.divide(1, 0)).toBeNaN()
+    expect(XEUtils.divide(NaN, 2)).toEqual(0)
+    expect(XEUtils.divide(undefined, 2)).toEqual(0)
+    expect(XEUtils.divide(0.3, 0.1)).toEqual(3)
+    expect(XEUtils.divide(1.21, 1.1)).toEqual(1.1)
   })
 })

@@ -11,11 +11,19 @@ function helperCreateIndexOf (name, callback) {
       if (isString(obj) || isArray(obj)) {
         return callback(obj, val)
       }
+      var objKeys = []
       for (var key in obj) {
         if (hasOwnProp(obj, key)) {
-          if (val === obj[key]) {
-            return key
-          }
+          objKeys.push(key)
+        }
+      }
+      // lastIndexOf 反向遍历，返回最后一个匹配键
+      if (name === 'lastIndexOf') {
+        objKeys.reverse()
+      }
+      for (var i = 0; i < objKeys.length; i++) {
+        if (val === obj[objKeys[i]]) {
+          return objKeys[i]
         }
       }
     }

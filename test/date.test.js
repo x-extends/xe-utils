@@ -7,6 +7,28 @@ describe('Date functions', () => {
     expect(
       XEUtils.now() >= time
     ).toEqual(true)
+    expect(typeof XEUtils.now()).toEqual('number')
+    expect(Number.isInteger(XEUtils.now())).toEqual(true)
+    expect(Math.abs(XEUtils.now() - Date.now()) < 1000).toEqual(true)
+  })
+
+  test('isValidDate()', () => {
+    expect(XEUtils.isValidDate(new Date(2017, 0, 1))).toEqual(true)
+    expect(XEUtils.isValidDate(new Date(0))).toEqual(true)
+    expect(XEUtils.isValidDate(date)).toEqual(true)
+    expect(XEUtils.isValidDate(new Date(NaN))).toEqual(false)
+    expect(XEUtils.isValidDate(new Date(''))).toEqual(false)
+    expect(XEUtils.isValidDate(new Date('abc'))).toEqual(false)
+    // 只认 Date 对象，字符串/时间戳数字均为 false
+    expect(XEUtils.isValidDate('2017-01-01')).toEqual(false)
+    expect(XEUtils.isValidDate(time)).toEqual(false)
+    expect(XEUtils.isValidDate(0)).toEqual(false)
+    expect(XEUtils.isValidDate(null)).toEqual(false)
+    expect(XEUtils.isValidDate(undefined)).toEqual(false)
+    expect(XEUtils.isValidDate({})).toEqual(false)
+    expect(XEUtils.isValidDate([])).toEqual(false)
+    expect(XEUtils.isValidDate(NaN)).toEqual(false)
+    expect(XEUtils.isValidDate(true)).toEqual(false)
   })
 
   test('timestamp()', () => {
@@ -46,6 +68,18 @@ describe('Date functions', () => {
     expect(
       XEUtils.timestamp('2017/12/20 10:10:30.459', 'yyyy/MM/dd HH:mm:ss.SSS')
     ).toEqual(new Date(2017, 11, 20, 10, 10, 30, 459).getTime())
+
+    // falsy 入参兜底为当前时间戳
+    expect(typeof XEUtils.timestamp()).toEqual('number')
+    expect(XEUtils.timestamp(0) >= time).toEqual(true)
+    expect(XEUtils.timestamp(null) >= time).toEqual(true)
+    expect(XEUtils.timestamp(undefined) >= time).toEqual(true)
+    expect(XEUtils.timestamp('') >= time).toEqual(true)
+    expect(XEUtils.timestamp(false) >= time).toEqual(true)
+    expect(Math.abs(XEUtils.timestamp(0) - Date.now()) < 1000).toEqual(true)
+    // 非法输入返回 NaN
+    expect(Number.isNaN(XEUtils.timestamp('abc'))).toEqual(true)
+    expect(Number.isNaN(XEUtils.timestamp({}))).toEqual(true)
   })
 
   test('isDateSame()', () => {
@@ -124,6 +158,27 @@ describe('Date functions', () => {
     expect(
       XEUtils.isDateSame(time, date, 'yyyyMMdd')
     ).toEqual(true)
+
+    // 默认格式精确到秒，毫秒差异视为相同
+    expect(
+      XEUtils.isDateSame(new Date(2017, 0, 1, 10, 0, 0, 100), new Date(2017, 0, 1, 10, 0, 0, 900))
+    ).toEqual(true)
+    // 同一对象
+    expect(XEUtils.isDateSame(date, date)).toEqual(true)
+    // 同一天不同时刻，按 yyyy-MM-dd 对比为相同
+    expect(
+      XEUtils.isDateSame(new Date(2017, 0, 1, 1), new Date(2017, 0, 1, 23), 'yyyy-MM-dd')
+    ).toEqual(true)
+    // 按 HH 对比，分钟不同也相同
+    expect(
+      XEUtils.isDateSame(new Date(2017, 0, 1, 10, 1), new Date(2017, 0, 1, 10, 59), 'HH')
+    ).toEqual(true)
+    // 一方非法则 false
+    expect(XEUtils.isDateSame(date, new Date('abc'))).toEqual(false)
+    expect(XEUtils.isDateSame(new Date('abc'), date)).toEqual(false)
+    expect(XEUtils.isDateSame(date, null)).toEqual(false)
+    expect(XEUtils.isDateSame(date, 0)).toEqual(false)
+    expect(XEUtils.isDateSame(date, '')).toEqual(false)
   })
 
   test('toStringDate()', () => {
@@ -434,6 +489,15 @@ describe('Date functions', () => {
 
     // ========== 空格式模板 ==========
     expect(XEUtils.toStringDate('2017-12-20', '') instanceof Date).toEqual(true)
+
+    // ========== 非法输入补充 ==========
+    expect(XEUtils.toStringDate(true).toString()).toEqual('Invalid Date')
+    expect(XEUtils.toStringDate(NaN).toString()).toEqual('Invalid Date')
+    expect(XEUtils.toStringDate('abc').toString()).toEqual('Invalid Date')
+    expect(XEUtils.toStringDate('abc', 'yyyy-MM-dd').toString()).toEqual('Invalid Date')
+    expect(XEUtils.toStringDate(-1).toString()).toEqual('Invalid Date')
+    expect(XEUtils.toStringDate('-1').toString()).toEqual('Invalid Date')
+    expect(XEUtils.isValidDate(XEUtils.toStringDate('2017-13-40'))).toEqual(true)
   })
 
   test('toDateString()', () => {
@@ -708,6 +772,23 @@ describe('Date functions', () => {
     expect(
       XEUtils.toDateString('2017-01-01 14:05:30')
     ).toEqual('2017-01-01 14:05:30')
+
+    // ========== 非法输入补充 ==========
+    expect(XEUtils.toDateString(true)).toEqual('Invalid Date')
+    expect(XEUtils.toDateString('abc')).toEqual('Invalid Date')
+    expect(XEUtils.toDateString(NaN)).toEqual('')
+    expect(XEUtils.toDateString(false)).toEqual('')
+
+    // ========== 自定义 formats 模板 ==========
+    expect(
+      XEUtils.toDateString('2017-01-01', 'E', { formats: { E: ['日', '一', '二', '三', '四', '五', '六'] } })
+    ).toEqual('日')
+    expect(
+      XEUtils.toDateString('2017-01-02', 'E', { formats: { E: ['日', '一', '二', '三', '四', '五', '六'] } })
+    ).toEqual('一')
+    expect(
+      XEUtils.toDateString('2017-01-01', 'q', { formats: { q: function (value) { return 'Q' + value } } })
+    ).toEqual('Q1')
   })
 
   test('getWhatYear()', () => {
@@ -3462,6 +3543,37 @@ describe('Date functions', () => {
     // 12. 结束时间早于开始时间（反向时间）
     expect(
       XEUtils.getDateDiff('2017-12-21', '2017-12-20')
+    ).toEqual({ status: false, done: false, time: 0 })
+
+    // 13. 省略结束时间时默认与当前时间比较
+    const pastDiff = XEUtils.getDateDiff(Date.now() - 5000)
+    expect(pastDiff.done).toEqual(true)
+    expect(pastDiff.status).toEqual(true)
+    expect(pastDiff.time >= 5000).toEqual(true)
+
+    // 14. 恰好 365 天 → 1 年整，无剩余
+    expect(
+      XEUtils.getDateDiff('2017-01-01', '2018-01-01')
+    ).toEqual({ status: true, done: true, time: 31536000000, yyyy: 1, MM: 0, dd: 0, HH: 0, mm: 0, ss: 0, S: 0 })
+
+    // 15. 恰好 30 天 → 1 个月整，无剩余
+    expect(
+      XEUtils.getDateDiff('2017-04-01', '2017-05-01')
+    ).toEqual({ status: true, done: true, time: 2592000000, yyyy: 0, MM: 1, dd: 0, HH: 0, mm: 0, ss: 0, S: 0 })
+
+    // 16. 恰好 1 小时
+    expect(
+      XEUtils.getDateDiff('2017-12-20 10:00:00', '2017-12-20 11:00:00')
+    ).toEqual({ status: true, done: true, time: 3600000, yyyy: 0, MM: 0, dd: 0, HH: 1, mm: 0, ss: 0, S: 0 })
+
+    // 17. 纯毫秒余数 999
+    expect(
+      XEUtils.getDateDiff('2017-12-20 10:00:00', '2017-12-20 10:00:00.999')
+    ).toEqual({ status: true, done: true, time: 999, yyyy: 0, MM: 0, dd: 0, HH: 0, mm: 0, ss: 0, S: 999 })
+
+    // 18. 结束时间非法
+    expect(
+      XEUtils.getDateDiff('2017-12-20', new Date('abc'))
     ).toEqual({ status: false, done: false, time: 0 })
   })
 })

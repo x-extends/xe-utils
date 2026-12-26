@@ -134,6 +134,10 @@ describe('String functions', () => {
     expect(XEUtils.toValueString(new Foo())).toEqual('[object Object]')
     class Bar { constructor () { this.b = 2 } }
     expect(XEUtils.toValueString(new Bar())).toEqual('[object Object]')
+
+    if (typeof Symbol !== 'undefined') {
+      expect(() => XEUtils.toValueString(Symbol('x'))).toThrow(TypeError)
+    }
   })
 
   test('trim()', () => {
@@ -170,6 +174,10 @@ describe('String functions', () => {
     expect(
       XEUtils.trim(' abc ')
     ).toEqual('abc')
+    expect(XEUtils.trim('-_-abc-_-', '_-')).toEqual('-_-abc-_-')
+    expect(XEUtils.trim('\uFEFF abc \xA0')).toEqual('abc')
+    expect(XEUtils.trim('\t\nabc\r\n')).toEqual('abc')
+    expect(XEUtils.trim('\uFEFF\xA0')).toEqual('')
   })
 
   test('trimLeft()', () => {
@@ -206,6 +214,9 @@ describe('String functions', () => {
     expect(
       XEUtils.trimLeft(' abc ')
     ).toEqual('abc ')
+    expect(XEUtils.trimLeft(' abc ', '_-')).toEqual('abc ')
+    expect(XEUtils.trimLeft('\uFEFFabc')).toEqual('abc')
+    expect(XEUtils.trimLeft('-_-abc', '_-')).toEqual('-_-abc')
   })
 
   test('trimRight()', () => {
@@ -242,39 +253,66 @@ describe('String functions', () => {
     expect(
       XEUtils.trimRight(' abc ')
     ).toEqual(' abc')
+    expect(XEUtils.trimRight(' abc ', '_-')).toEqual(' abc')
+    expect(XEUtils.trimRight('abc\xA0\uFEFF')).toEqual('abc')
+    expect(XEUtils.trimRight('abc-_-', '_-')).toEqual('abc-_-')
   })
 
   test('escape()', () => {
-    expect(
-      XEUtils.escape()
-    ).toEqual('')
-    expect(
-      XEUtils.escape(null)
-    ).toEqual('')
-    expect(
-      XEUtils.escape(undefined)
-    ).toEqual('')
-    expect(
-      XEUtils.escape('')
-    ).toEqual('')
-    expect(
-      XEUtils.escape(0)
-    ).toEqual('0')
-    expect(
-      XEUtils.escape(123456)
-    ).toEqual('123456')
-    expect(
-      XEUtils.escape(-1)
-    ).toEqual('-1')
-    expect(
-      XEUtils.escape([])
-    ).toEqual('')
-    expect(
-      XEUtils.escape('<a>link</a>')
-    ).toEqual('&lt;a&gt;link&lt;/a&gt;')
-    expect(
-      XEUtils.escape('<script>alert()</script>')
-    ).toEqual('&lt;script&gt;alert()&lt;/script&gt;')
+    // 一、边界与空值
+    expect(XEUtils.escape()).toEqual('')
+    expect(XEUtils.escape(null)).toEqual('')
+    expect(XEUtils.escape(undefined)).toEqual('')
+    expect(XEUtils.escape('')).toEqual('')
+
+    // 二、数字与负零（对齐 lodash）
+    expect(XEUtils.escape(0)).toEqual('0')
+    expect(XEUtils.escape(-0)).toEqual('-0')
+    expect(XEUtils.escape(123456)).toEqual('123456')
+    expect(XEUtils.escape(-1)).toEqual('-1')
+    expect(XEUtils.escape(1.5)).toEqual('1.5')
+    expect(XEUtils.escape(NaN)).toEqual('NaN')
+    expect(XEUtils.escape(Infinity)).toEqual('Infinity')
+    expect(XEUtils.escape(-Infinity)).toEqual('-Infinity')
+    expect(XEUtils.escape(1e21)).toEqual('1e+21')
+    expect(XEUtils.escape(1e-7)).toEqual('1e-7')
+
+    // 三、布尔、数组与对象
+    expect(XEUtils.escape(true)).toEqual('true')
+    expect(XEUtils.escape(false)).toEqual('false')
+    expect(XEUtils.escape([])).toEqual('')
+    expect(XEUtils.escape([1, 2, 3])).toEqual('1,2,3')
+    expect(XEUtils.escape([1, null, [2, -0]])).toEqual('1,,2,-0')
+    expect(XEUtils.escape({})).toEqual('[object Object]')
+    expect(XEUtils.escape(Symbol('x'))).toEqual('Symbol(x)')
+
+    // 四、HTML 实体转义
+    expect(XEUtils.escape('<a>link</a>')).toEqual('&lt;a&gt;link&lt;/a&gt;')
+    expect(XEUtils.escape('<script>alert()</script>')).toEqual('&lt;script&gt;alert()&lt;/script&gt;')
+    expect(XEUtils.escape('&')).toEqual('&amp;')
+    expect(XEUtils.escape('<')).toEqual('&lt;')
+    expect(XEUtils.escape('>')).toEqual('&gt;')
+    expect(XEUtils.escape('"')).toEqual('&quot;')
+    expect(XEUtils.escape("'")).toEqual('&#39;')
+    expect(XEUtils.escape('&<>"\'')).toEqual('&amp;&lt;&gt;&quot;&#39;')
+
+    // 五、特殊字符与空白（lodash 不转义反引号）
+    expect(XEUtils.escape('`')).toEqual('`')
+    expect(XEUtils.escape('`code`')).toEqual('`code`')
+    expect(XEUtils.escape('\n\r\t')).toEqual('\n\r\t')
+    expect(XEUtils.escape('  hello  ')).toEqual('  hello  ')
+    expect(XEUtils.escape('你好，世界')).toEqual('你好，世界')
+
+    // 六、复杂混合场景
+    expect(XEUtils.escape('<div class="test" data-id=\'1\'></div>')).toEqual('&lt;div class=&quot;test&quot; data-id=&#39;1&#39;&gt;&lt;/div&gt;')
+    expect(XEUtils.escape('<img src=x onerror=alert(1)>')).toEqual('&lt;img src=x onerror=alert(1)&gt;')
+    expect(XEUtils.escape('汤姆&杰瑞 < 猫和老鼠 >')).toEqual('汤姆&amp;杰瑞 &lt; 猫和老鼠 &gt;')
+    expect(XEUtils.escape('&amp;')).toEqual('&amp;amp;')
+    expect(XEUtils.escape('&lt;')).toEqual('&amp;lt;')
+    expect(XEUtils.escape('&hellip;')).toEqual('&amp;hellip;')
+    expect(XEUtils.escape('&#39;')).toEqual('&amp;#39;')
+    expect(XEUtils.escape('<\'">`&')).toEqual('&lt;&#39;&quot;&gt;`&amp;')
+    expect(XEUtils.escape(-1e21)).toEqual('-1e+21')
   })
 
   test('unescape()', () => {
@@ -308,6 +346,15 @@ describe('String functions', () => {
     expect(
       XEUtils.unescape('&lt;script&gt;alert()&lt;/script&gt;')
     ).toEqual('<script>alert()</script>')
+    expect(
+      XEUtils.unescape('&amp;&lt;&gt;&quot;&#39;')
+    ).toEqual('&<>"\'')
+    expect(
+      XEUtils.unescape('&#x27;')
+    ).toEqual('&#x27;')
+    expect(XEUtils.unescape(-0)).toEqual('-0')
+    expect(XEUtils.unescape('&amp;amp;')).toEqual('&amp;')
+    expect(XEUtils.unescape('&quot;&amp;&lt;&gt;&#39;')).toEqual('"&<>\'')
   })
 
   test('camelCase()', () => {
@@ -419,6 +466,14 @@ describe('String functions', () => {
     if (typeof Symbol !== 'undefined') {
       expect(() => XEUtils.camelCase(Symbol('x'))).toThrow(TypeError)
     }
+
+    expect(XEUtils.camelCase('foo bar')).toEqual('foo bar')
+    expect(XEUtils.camelCase('foo_bar')).toEqual('foo_bar')
+    expect(XEUtils.camelCase('FOO_BAR')).toEqual('foO_Bar')
+    expect(XEUtils.camelCase('foo.bar')).toEqual('foo.bar')
+    expect(XEUtils.camelCase('a1b2')).toEqual('a1b2')
+    expect(XEUtils.camelCase('FOO-BAR')).toEqual('fooBar')
+    expect(XEUtils.camelCase('foo--bar')).toEqual('fooBar')
   })
 
   test('kebabCase()', () => {
@@ -586,6 +641,12 @@ describe('String functions', () => {
     expect(XEUtils.kebabCase('café')).toEqual('café')
     expect(XEUtils.kebabCase('中文')).toEqual('中文')
     expect(XEUtils.kebabCase('中文ABC')).toEqual('中文-abc')
+
+    expect(XEUtils.kebabCase('foo bar')).toEqual('foo bar')
+    expect(XEUtils.kebabCase('foo1Bar')).toEqual('foo1-bar')
+    expect(XEUtils.kebabCase('FOO_BAR')).toEqual('foo_-bar')
+    expect(XEUtils.kebabCase('foo_bar')).toEqual('foo_bar')
+    expect(XEUtils.kebabCase('FooBar')).toEqual('foo-bar')
   })
 
   test('repeat()', () => {
@@ -651,6 +712,12 @@ describe('String functions', () => {
 
     // ---- 多次重复后拼接 ----
     expect(XEUtils.repeat('abc', 3) + '!').toEqual('abcabcabc!')
+
+    expect(XEUtils.repeat('ab', 3.5)).toEqual('ababab')
+    expect(XEUtils.repeat('ab', NaN)).toEqual('')
+    expect(XEUtils.repeat(null, 2)).toEqual('')
+    expect(() => XEUtils.repeat('ab', -1)).toThrow(RangeError)
+    expect(() => XEUtils.repeat('ab', Infinity)).toThrow(RangeError)
   })
 
   test('padStart()', () => {
@@ -753,6 +820,13 @@ describe('String functions', () => {
 
     // 大 targetLength
     expect(XEUtils.padStart('x', 1000).length).toEqual(1000)
+
+    expect(XEUtils.padStart('abc', 5, '_-')).toEqual('_-abc')
+    expect(XEUtils.padStart('abc', 2)).toEqual('abc')
+    expect(XEUtils.padStart('abc', 6, 'ab')).toEqual('abaabc')
+    expect(XEUtils.padStart(123, 5, '0')).toEqual('00123')
+    expect(XEUtils.padStart(null, 3)).toEqual('   ')
+    expect(XEUtils.padStart('abc', 5, '')).toEqual('abc')
   })
 
   test('padEnd()', () => {
@@ -837,6 +911,13 @@ describe('String functions', () => {
     if (typeof Symbol !== 'undefined') {
       expect(() => XEUtils.padEnd('a', 5, Symbol('x'))).toThrow(TypeError)
     }
+
+    expect(XEUtils.padEnd('abc', 5, '_-')).toEqual('abc_-')
+    expect(XEUtils.padEnd('abc', 2)).toEqual('abc')
+    expect(XEUtils.padEnd('abc', 6, 'ab')).toEqual('abcaba')
+    expect(XEUtils.padEnd(123, 5, '0')).toEqual('12300')
+    expect(XEUtils.padEnd(null, 3)).toEqual('   ')
+    expect(XEUtils.padEnd('abc', 5, '')).toEqual('abc')
   })
 
   test('startsWith()', () => {
@@ -913,6 +994,13 @@ describe('String functions', () => {
     if (typeof Symbol !== 'undefined') {
       expect(XEUtils.startsWith('abc', Symbol('x'))).toEqual(false)
     }
+
+    expect(XEUtils.startsWith(null, 'a')).toEqual(false)
+    expect(XEUtils.startsWith(null, '')).toEqual(true)
+    expect(XEUtils.startsWith(123, '1')).toEqual(true)
+    expect(XEUtils.startsWith('abc', 'b', 1.9)).toEqual(true)
+    expect(XEUtils.startsWith('abc', 'c', 3)).toEqual(false)
+    expect(XEUtils.startsWith('abc', '', 3)).toEqual(true)
   })
 
   test('endsWith()', () => {
@@ -987,6 +1075,12 @@ describe('String functions', () => {
     expect(XEUtils.endsWith('abc', 'C')).toEqual(false)
     expect(XEUtils.endsWith('ABC', 'C')).toEqual(true)
     expect(XEUtils.endsWith('ABC', 'c')).toEqual(false)
+
+    expect(XEUtils.endsWith(null, 'a')).toEqual(false)
+    expect(XEUtils.endsWith(123, '1')).toEqual(false)
+    expect(XEUtils.endsWith(123, '3')).toEqual(true)
+    expect(XEUtils.endsWith('abc', 'b', 2.9)).toEqual(true)
+    expect(XEUtils.endsWith('abc', '', null)).toEqual(true)
   })
 
   test('template()', () => {
@@ -1110,6 +1204,10 @@ describe('String functions', () => {
     // options.tmplRE 为 null/undefined 时回退到默认 {{}}
     expect(XEUtils.template('{{a}}', { a: 1 }, { tmplRE: null })).toEqual('1')
     expect(XEUtils.template('{{a}}', { a: 1 }, { tmplRE: undefined })).toEqual('1')
+
+    expect(XEUtils.template('{{a}}', { a: '' })).toEqual('')
+    expect(XEUtils.template('{{a}}', { a: 0 })).toEqual('0')
+    expect(XEUtils.template('{{a}}', { a: -0 })).toEqual('0')
   })
 
   test('toFormatString()', () => {
@@ -1215,5 +1313,9 @@ describe('String functions', () => {
     // ---- 同一模板多次占位符 ----
     expect(XEUtils.toFormatString('{a}{a}{a}', { a: 1 })).toEqual('111')
     expect(XEUtils.toFormatString('{a}-{a}-{a}', { a: 1 })).toEqual('1-1-1')
+
+    expect(XEUtils.toFormatString('{a}', { a: '' })).toEqual('')
+    expect(XEUtils.toFormatString('{a}', { a: -0 })).toEqual('0')
+    expect(XEUtils.toFormatString('{a.b}', {})).toEqual('undefined')
   })
 })

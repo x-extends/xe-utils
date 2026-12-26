@@ -8,6 +8,7 @@ var ceil = require('./ceil')
 var floor = require('./floor')
 
 var isNumber = require('./isNumber')
+var isBoolean = require('./isBoolean')
 var toValueString = require('./toValueString')
 var toFixed = require('./toFixed')
 
@@ -35,6 +36,10 @@ function getCommafyRE (spaceNumber) {
   * @return {String}
   */
 function commafy (num, options) {
+  // ±Infinity 与布尔值不做千分位格式化，直接返回字符串
+  if (num === Infinity || num === -Infinity || isBoolean(num)) {
+    return toValueString(num)
+  }
   // 无 options 时不再创建新对象；有 options 时与原逻辑完全一致
   var opts = options ? assign({}, setupDefaults.commafyOptions, options) : (setupDefaults.commafyOptions || {})
   var optDigits = opts.digits

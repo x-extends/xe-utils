@@ -1,6 +1,6 @@
 /* eslint-disable array-callback-return */
 
-const XEUtils = require('../lib')
+const XEUtils = require('../src')
 
 describe('Array functions', () => {
   test('uniq()', () => {
@@ -59,6 +59,25 @@ describe('Array functions', () => {
     expect(
       XEUtils.uniq([{ a: 1, b: 11 }, { a: 1, b: 22 }, { a: 4, b: 33 }, { a: 5, b: 44 }], (item) => item.b <= 22 ? 1 : 2)
     ).toEqual([{ a: 1, b: 11 }, { a: 4, b: 33 }])
+    expect(
+      XEUtils.uniq([1, '1'])
+    ).toEqual([1, '1'])
+    const uniqZero = XEUtils.uniq([-0, 0])
+    expect(uniqZero.length).toEqual(1)
+    // -0 归一为 +0（对齐 lodash）
+    expect(Object.is(uniqZero[0], 0)).toEqual(true)
+    expect(Object.is(XEUtils.uniq([0, -0])[0], 0)).toEqual(true)
+    const uniqNaN = XEUtils.uniq([1, 2, 2, NaN, NaN])
+    expect(uniqNaN.length).toEqual(3)
+    expect(uniqNaN.slice(0, 2)).toEqual([1, 2])
+    expect(uniqNaN[2]).toBeNaN()
+    const uniqNaNFirst = XEUtils.uniq([NaN, 1, NaN])
+    expect(uniqNaNFirst.length).toEqual(2)
+    expect(uniqNaNFirst[0]).toBeNaN()
+    expect(uniqNaNFirst[1]).toEqual(1)
+    expect(
+      XEUtils.uniq([null, null, undefined, undefined])
+    ).toEqual([null, undefined])
   })
 
   test('union()', () => {
@@ -171,6 +190,27 @@ describe('Array functions', () => {
     expect(
       XEUtils.slice('abcdefg', 1, 3)
     ).toEqual('bc')
+    expect(
+      XEUtils.slice('abc', 1)
+    ).toEqual('bc')
+    expect(
+      XEUtils.slice('abc', -1)
+    ).toEqual('c')
+    expect(
+      XEUtils.slice('abcdefg', -3, -1)
+    ).toEqual('ef')
+    expect(
+      XEUtils.slice([11, 22, 33, 44], -2)
+    ).toEqual([33, 44])
+    expect(
+      XEUtils.slice([11, 22, 33, 44], -3, -1)
+    ).toEqual([22, 33])
+    expect(
+      XEUtils.slice(null, 1)
+    ).toEqual([])
+    expect(
+      XEUtils.slice({ 0: 'a', 1: 'b', 2: 'c', length: 3 }, 1)
+    ).toEqual(['b', 'c'])
   })
 
   test('orderBy()', () => {
@@ -590,6 +630,18 @@ describe('Array functions', () => {
     expect(
       XEUtils.some([{ value: 11 }, { value: 22 }], item => item.value > 10)
     ).toEqual(true)
+    expect(
+      XEUtils.some([], () => true)
+    ).toEqual(false)
+    expect(
+      XEUtils.some(null, () => true)
+    ).toEqual(false)
+    expect(
+      () => XEUtils.some([1, 2], { a: 1 })
+    ).toThrow(TypeError)
+    expect(
+      () => XEUtils.some([1, 2], 'a')
+    ).toThrow(TypeError)
   })
 
   test('every()', () => {
@@ -641,6 +693,12 @@ describe('Array functions', () => {
     expect(
       XEUtils.every([{ value: 11 }, { value: 22 }], item => item.value === 11)
     ).toEqual(false)
+    expect(
+      XEUtils.every([], () => false)
+    ).toEqual(true)
+    expect(
+      () => XEUtils.every([1, 2], { a: 1 })
+    ).toThrow(TypeError)
   })
 
   test('filter()', () => {
@@ -695,6 +753,12 @@ describe('Array functions', () => {
     expect(
       XEUtils.filter([{ value: 11 }, { value: 22 }], item => item.value > 11)
     ).toEqual([{ value: 22 }])
+    expect(
+      XEUtils.filter([1, 2])
+    ).toEqual([])
+    expect(
+      () => XEUtils.filter([1, 2], { a: 1 })
+    ).toThrow(TypeError)
   })
 
   test('find()', () => {
@@ -740,6 +804,15 @@ describe('Array functions', () => {
     expect(
       XEUtils.find([{ value: 11 }, { value: 22 }], item => item.value === 22)
     ).toEqual({ value: 22 })
+    expect(
+      XEUtils.find([], () => true)
+    ).toEqual(undefined)
+    expect(
+      XEUtils.find('abc', item => item === 'b')
+    ).toEqual('b')
+    expect(
+      () => XEUtils.find([1, 2], { a: 1 })
+    ).toThrow(TypeError)
   })
 
   test('findLast()', () => {
@@ -791,6 +864,15 @@ describe('Array functions', () => {
     expect(
       XEUtils.findLast([{ a: 11, value: 22 }, { a: 22, value: 11 }, { a: 33, value: 22 }], item => item.value === 22)
     ).toEqual({ a: 33, value: 22 })
+    expect(
+      XEUtils.findLast([], () => true)
+    ).toEqual(undefined)
+    expect(
+      XEUtils.findLast('abc', item => item === 'b')
+    ).toEqual('b')
+    expect(
+      () => XEUtils.findLast([1, 2], { a: 1 })
+    ).toThrow(TypeError)
   })
 
   test('findKey()', () => {
@@ -893,6 +975,12 @@ describe('Array functions', () => {
     expect(
       XEUtils.map([{ value: 11 }, { value: 22 }], item => item.value)
     ).toEqual([11, 22])
+    expect(
+      () => XEUtils.map([1, 2], { a: 1 })
+    ).toThrow(TypeError)
+    expect(
+      () => XEUtils.map([1, 2], 'a')
+    ).toThrow(TypeError)
   })
 
   test('sum()', () => {
@@ -969,6 +1057,24 @@ describe('Array functions', () => {
     const numList = [11, 33, 88, 99, 3, 55, 6, 1, 5]
     expect(XEUtils.sum(numList)).toEqual(301)
     expect(numList).toEqual([11, 33, 88, 99, 3, 55, 6, 1, 5])
+    expect(
+      XEUtils.sum([1, '2', 3])
+    ).toEqual(6)
+    expect(
+      XEUtils.sum([NaN])
+    ).toEqual(0)
+    expect(
+      XEUtils.sum([NaN, 1])
+    ).toEqual(1)
+    expect(
+      XEUtils.sum([0.1, 0.2])
+    ).toEqual(0.3)
+    expect(
+      XEUtils.sum([1, 2], item => item * 2)
+    ).toEqual(6)
+    expect(
+      XEUtils.sum('123')
+    ).toEqual(6)
   })
 
   test('mean()', () => {
@@ -1020,6 +1126,15 @@ describe('Array functions', () => {
     expect(
       XEUtils.mean({ val1: 21, val2: 34, val3: 45, val4: 55 })
     ).toEqual(38.75)
+    expect(
+      XEUtils.mean([NaN])
+    ).toEqual(0)
+    expect(
+      XEUtils.mean([1, '2', 3])
+    ).toEqual(2)
+    expect(
+      XEUtils.mean([5])
+    ).toEqual(5)
   })
 
   test('reduce()', () => {
@@ -1145,6 +1260,22 @@ describe('Array functions', () => {
       [1, 2],
       [3, 3]
     ])
+    // 空集合有初始值时返回初始值（对齐 lodash）
+    expect(
+      XEUtils.reduce(null, (previous, item) => previous + item, 0)
+    ).toEqual(0)
+    expect(
+      XEUtils.reduce(undefined, (previous, item) => previous + item, 0)
+    ).toEqual(0)
+    expect(
+      XEUtils.reduce([], (previous, item) => previous + item, 0)
+    ).toEqual(0)
+    expect(
+      XEUtils.reduce({}, (previous, item) => previous + item, 0)
+    ).toEqual(0)
+    expect(
+      XEUtils.reduce('abc', (previous, item) => previous + item)
+    ).toEqual('abc')
   })
 
   test('copyWithin()', () => {
@@ -1154,6 +1285,15 @@ describe('Array functions', () => {
     expect(
       XEUtils.copyWithin([11, 22, 33, 44], 0, -1)
     ).toEqual([44, 22, 33, 44])
+    expect(
+      XEUtils.copyWithin([], 0, 1)
+    ).toEqual([])
+    expect(
+      XEUtils.copyWithin([1, 2, 3, 4], -2)
+    ).toEqual([1, 2, 1, 2])
+    const cwArr = [1, 2, 3]
+    expect(XEUtils.copyWithin(cwArr, 1)).toBe(cwArr)
+    expect(cwArr).toEqual([1, 1, 2])
   })
 
   test('chunk()', () => {
@@ -1202,6 +1342,39 @@ describe('Array functions', () => {
     expect(
       XEUtils.chunk(['a', 'b', 'c', 'd'], 3)
     ).toEqual([['a', 'b', 'c'], ['d']])
+    expect(
+      XEUtils.chunk([1, 2, 3], 0)
+    ).toEqual([[1], [2], [3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], -1)
+    ).toEqual([[1, 2, 3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], NaN)
+    ).toEqual([[1], [2], [3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], 1.5)
+    ).toEqual([[1], [2], [3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], 2.9)
+    ).toEqual([[1, 2], [3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], '2')
+    ).toEqual([[1, 2], [3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], 5)
+    ).toEqual([[1, 2, 3]])
+    expect(
+      XEUtils.chunk([1, 2, 3], 3)
+    ).toEqual([[1, 2, 3]])
+    expect(
+      XEUtils.chunk([], 2)
+    ).toEqual([])
+    expect(
+      XEUtils.chunk(null, 2)
+    ).toEqual([])
+    expect(
+      XEUtils.chunk('abc', 2)
+    ).toEqual([])
   })
 
   test('zip()', () => {
@@ -1241,6 +1414,15 @@ describe('Array functions', () => {
     expect(
       XEUtils.zip(['name1', 'name2', 'name3'], [true, true, false], [30, 40, 20])
     ).toEqual([['name1', true, 30], ['name2', true, 40], ['name3', false, 20]])
+    expect(
+      XEUtils.zip(['a', 'b'], ['x'])
+    ).toEqual([['a', 'x'], ['b', undefined]])
+    expect(
+      XEUtils.zip(['a', 'b'])
+    ).toEqual([['a'], ['b']])
+    expect(
+      XEUtils.zip([], [])
+    ).toEqual([])
   })
 
   test('unzip()', () => {
@@ -1280,6 +1462,19 @@ describe('Array functions', () => {
     expect(
       XEUtils.unzip([['name1', true, 30], ['name2', true, 40], ['name3', false, 20]])
     ).toEqual([['name1', 'name2', 'name3'], [true, true, false], [30, 40, 20]])
+    // 非数组元素被过滤（对齐 lodash）
+    expect(
+      XEUtils.unzip(['a', 1])
+    ).toEqual([])
+    expect(
+      XEUtils.unzip(['abc'])
+    ).toEqual([])
+    expect(
+      XEUtils.unzip([['a', 1], null, ['b', 2, 3]])
+    ).toEqual([['a', 'b'], [1, 2], [undefined, 3]])
+    expect(
+      XEUtils.unzip([['a', 'b'], ['x']])
+    ).toEqual([['a', 'x'], ['b', undefined]])
   })
 
   test('zipObject()', () => {
@@ -1334,6 +1529,18 @@ describe('Array functions', () => {
     expect(
       XEUtils.zipObject(['aa', 'bb', 'cc'], [11, 22])
     ).toEqual({ aa: 11, bb: 22, cc: undefined })
+    expect(
+      XEUtils.zipObject(['a', 'b'])
+    ).toEqual({ a: undefined, b: undefined })
+    expect(
+      XEUtils.zipObject(['a'], [1, 2, 3])
+    ).toEqual({ a: 1 })
+    expect(
+      XEUtils.zipObject(null, [1, 2])
+    ).toEqual({})
+    expect(
+      XEUtils.zipObject('ab', [1, 2])
+    ).toEqual({ a: 1, b: 2 })
   })
 
   test('flatten()', () => {
@@ -1516,6 +1723,18 @@ describe('Array functions', () => {
     expect(
       XEUtils.toArray({ name: 'test1', age: 25 })
     ).toEqual(['test1', 25])
+    expect(
+      XEUtils.toArray({ a: 1, b: 2 })
+    ).toEqual([1, 2])
+    expect(
+      XEUtils.toArray('abc')
+    ).toEqual(['a', 'b', 'c'])
+    const toArrayMethod = function () {
+      expect(
+        XEUtils.toArray(arguments)
+      ).toEqual([1, 2])
+    }
+    toArrayMethod(1, 2)
   })
 
   test('includeArrays()', () => {
@@ -1588,6 +1807,12 @@ describe('Array functions', () => {
     expect(
       XEUtils.includeArrays([11, 22, 33], [22, 44])
     ).toEqual(false)
+    expect(
+      XEUtils.includeArrays([NaN, 1], [NaN])
+    ).toEqual(true)
+    expect(
+      XEUtils.includeArrays([1, 1, 2], [1, 2])
+    ).toEqual(true)
   })
 
   test('pluck()', () => {
@@ -1627,6 +1852,18 @@ describe('Array functions', () => {
     expect(
       XEUtils.pluck([[11, 22, 33], [44, 55, 66]], 1)
     ).toEqual([22, 55])
+    expect(
+      XEUtils.pluck([], 'a')
+    ).toEqual([])
+    expect(
+      XEUtils.pluck([{}, { a: 1 }], 'a')
+    ).toEqual([undefined, 1])
+    expect(
+      XEUtils.pluck([null, { a: 2 }], 'a')
+    ).toEqual([undefined, 2])
+    expect(
+      XEUtils.pluck([{ a: { b: 1 } }], 'a.b')
+    ).toEqual([undefined])
   })
 
   test('invoke()', () => {
@@ -1673,6 +1910,21 @@ describe('Array functions', () => {
     expect(
       XEUtils.invoke([{ a: { b: [2, 0, 1] } }, { a: { b: [2, 1] } }, { a: { b: [4, 8, 1] } }], ['a', 'b', 'sort'])
     ).toEqual([[0, 1, 2], [1, 2], [1, 4, 8]])
+    expect(
+      XEUtils.invoke([], 'sort')
+    ).toEqual([])
+    expect(
+      XEUtils.invoke([{ a: 1 }], 'b')
+    ).toEqual([undefined])
+    expect(
+      XEUtils.invoke([1, 2], 'toFixed', 1)
+    ).toEqual(['1.0', '2.0'])
+    expect(
+      XEUtils.invoke([[3, 1, 2]], 'slice', 1)
+    ).toEqual([[1, 2]])
+    expect(
+      XEUtils.invoke([{ a: {} }], ['a', 'b', 'sort'])
+    ).toEqual([undefined])
   })
 
   test('toArrayTree()', () => {
@@ -2355,6 +2607,9 @@ describe('Array functions', () => {
     expect(rest.item).toEqual({ a: 44 })
     rest = XEUtils.findTree([{ a: 11 }, { a: 22 }, { a: 33, childs: [{ a: 44 }] }], item => item.a === 44, { children: 'childs' })
     expect(rest.item).toEqual({ a: 44 })
+    expect(
+      XEUtils.findTree([{ a: 11 }], item => item.a === 99)
+    ).toEqual(undefined)
   })
 
   test('eachTree()', () => {
@@ -2378,6 +2633,11 @@ describe('Array functions', () => {
       rest.push(item)
     }, { children: 'childs' })
     expect(rest).toEqual([{ a: 11 }, { a: 22, childs: [{ a: 222 }, { a: 223 }] }, { a: 222 }, { a: 223 }])
+    rest = []
+    XEUtils.eachTree([], item => {
+      rest.push(item)
+    })
+    expect(rest).toEqual([])
   })
 
   test('mapTree()', () => {
@@ -2411,6 +2671,9 @@ describe('Array functions', () => {
         return { a: item.a * 2 }
       }, { children: 'childs', mapChildren: 'childs2' })
     ).toEqual([{ a: 22 }, { a: 44, childs2: [{ a: 444 }, { a: 446 }] }])
+    expect(
+      XEUtils.mapTree([], item => item)
+    ).toEqual([])
   })
 
   test('filterTree()', () => {
@@ -2439,6 +2702,9 @@ describe('Array functions', () => {
         return item.a >= 22
       }, { children: 'childs' })
     ).toEqual([{ a: 22, childs: [{ a: 222 }, { a: 223 }] }, { a: 222 }, { a: 223 }])
+    expect(
+      XEUtils.filterTree([], item => item)
+    ).toEqual([])
   })
 
   test('searchTree()', () => {
@@ -2480,5 +2746,250 @@ describe('Array functions', () => {
       { id: 2, childs: [], _item: { id: 2, childs: [{ id: 0 }] } },
       { id: 3, childs: [{ id: 30, childs: [], _item: { id: 30 } }], _item: { id: 3, childs: [{ id: 30 }] } }
     ])
+    expect(
+      XEUtils.searchTree([], item => item)
+    ).toEqual([])
+  })
+
+  test('sortBy()', () => {
+    expect(
+      XEUtils.sortBy()
+    ).toEqual([])
+    expect(
+      XEUtils.sortBy(null)
+    ).toEqual([])
+    expect(
+      XEUtils.sortBy(undefined)
+    ).toEqual([])
+    expect(
+      XEUtils.sortBy([])
+    ).toEqual([])
+    expect(
+      XEUtils.sortBy('cba')
+    ).toEqual(['a', 'b', 'c'])
+    expect(
+      XEUtils.sortBy([3, 1, 2])
+    ).toEqual([1, 2, 3])
+    expect(
+      XEUtils.sortBy(['11', '9', '2'])
+    ).toEqual(['11', '2', '9'])
+    // null/undefined 稳定排在末尾（'' < 数字 < 字符 < null < undefined）
+    expect(
+      XEUtils.sortBy([null, 2, undefined, 1])
+    ).toEqual([1, 2, null, undefined])
+    expect(
+      XEUtils.sortBy([2, null, 1])
+    ).toEqual([1, 2, null])
+    expect(
+      XEUtils.sortBy([3, 1, 2], [])
+    ).toEqual([3, 1, 2])
+    expect(
+      XEUtils.sortBy([{ age: 27 }, { age: 26 }, { age: 28 }], 'age')
+    ).toEqual([{ age: 26 }, { age: 27 }, { age: 28 }])
+    expect(
+      XEUtils.sortBy([{ age: 27 }, { age: 26 }], item => item.age)
+    ).toEqual([{ age: 26 }, { age: 27 }])
+    expect(
+      XEUtils.sortBy([{ a: null }, { a: 2 }, { a: undefined }, { a: 1 }], 'a')
+    ).toEqual([{ a: 1 }, { a: 2 }, { a: null }, { a: undefined }])
+    expect(
+      XEUtils.sortBy([{ k: 1, v: 'a' }, { k: 1, v: 'b' }, { k: 0, v: 'c' }], 'k')
+    ).toEqual([{ k: 0, v: 'c' }, { k: 1, v: 'a' }, { k: 1, v: 'b' }])
+    expect(
+      XEUtils.sortBy([{ a: 1, b: 2 }, { a: 1, b: 1 }, { a: 0, b: 9 }], ['a', 'b'])
+    ).toEqual([{ a: 0, b: 9 }, { a: 1, b: 1 }, { a: 1, b: 2 }])
+    expect(
+      XEUtils.sortBy([{ a: 1 }, { a: 3 }, { a: 2 }], [['a', 'desc']])
+    ).toEqual([{ a: 3 }, { a: 2 }, { a: 1 }])
+    expect(
+      XEUtils.sortBy([{ a: 1 }, { a: 3 }, { a: 2 }], [{ field: 'a', order: 'desc' }])
+    ).toEqual([{ a: 3 }, { a: 2 }, { a: 1 }])
+  })
+
+  test('lastArrayEach()', () => {
+    const calls = []
+    const list = [10, 20, 30]
+    XEUtils.lastArrayEach(list, function (item, index, arr) {
+      calls.push([item, index, arr === list, this.tag])
+    }, { tag: 'ctx' })
+    expect(calls).toEqual([
+      [30, 2, true, 'ctx'],
+      [20, 1, true, 'ctx'],
+      [10, 0, true, 'ctx']
+    ])
+    const emptyCalls = []
+    XEUtils.lastArrayEach([], item => {
+      emptyCalls.push(item)
+    })
+    expect(emptyCalls).toEqual([])
+    expect(
+      () => XEUtils.lastArrayEach(null, () => { })
+    ).toThrow(TypeError)
+  })
+
+  test('includes()', () => {
+    expect(
+      XEUtils.includes()
+    ).toEqual(false)
+    expect(
+      XEUtils.includes(null, 1)
+    ).toEqual(false)
+    expect(
+      XEUtils.includes([], 1)
+    ).toEqual(false)
+    expect(
+      XEUtils.includes([1, 2], 3)
+    ).toEqual(false)
+    expect(
+      XEUtils.includes([1, 2, 3], 2)
+    ).toEqual(true)
+    expect(
+      XEUtils.includes([1, 2, 3], 1, -2)
+    ).toEqual(true)
+    expect(
+      XEUtils.includes([1, 2, 3], 3, 5)
+    ).toEqual(true)
+    expect(
+      XEUtils.includes('abc', 'b', 2)
+    ).toEqual(true)
+    expect(
+      XEUtils.includes('abc', 'z')
+    ).toEqual(false)
+    expect(
+      XEUtils.includes([NaN], NaN)
+    ).toEqual(true)
+    expect(
+      XEUtils.includes({ a: 11, b: 22 }, 22)
+    ).toEqual(true)
+  })
+
+  test('indexOf()', () => {
+    expect(
+      XEUtils.indexOf()
+    ).toEqual(-1)
+    expect(
+      XEUtils.indexOf(null, 1)
+    ).toEqual(-1)
+    expect(
+      XEUtils.indexOf([], 1)
+    ).toEqual(-1)
+    expect(
+      XEUtils.indexOf([11, 22, 33], 22)
+    ).toEqual(1)
+    expect(
+      XEUtils.indexOf([1, 2, 1], 1, 1)
+    ).toEqual(0)
+    expect(
+      XEUtils.indexOf([NaN], NaN)
+    ).toEqual(-1)
+    expect(
+      XEUtils.indexOf('abcabc', 'b')
+    ).toEqual(1)
+    expect(
+      XEUtils.indexOf('abcabc', 'b', 3)
+    ).toEqual(1)
+    expect(
+      XEUtils.indexOf({ a: 11, b: 22 }, 22)
+    ).toEqual('b')
+  })
+
+  test('lastIndexOf()', () => {
+    expect(
+      XEUtils.lastIndexOf()
+    ).toEqual(-1)
+    expect(
+      XEUtils.lastIndexOf(null, 1)
+    ).toEqual(-1)
+    expect(
+      XEUtils.lastIndexOf([], 1)
+    ).toEqual(-1)
+    expect(
+      XEUtils.lastIndexOf([1, 2, 1], 1)
+    ).toEqual(2)
+    expect(
+      XEUtils.lastIndexOf([1, 2, 1], 1, -2)
+    ).toEqual(2)
+    expect(
+      XEUtils.lastIndexOf([NaN], NaN)
+    ).toEqual(-1)
+    expect(
+      XEUtils.lastIndexOf('abcabc', 'b')
+    ).toEqual(4)
+    // 对象分支反向遍历，返回最后一个匹配键
+    expect(
+      XEUtils.lastIndexOf({ a: 11, b: 22, c: 11 }, 11)
+    ).toEqual('c')
+  })
+
+  test('max()', () => {
+    expect(
+      XEUtils.max()
+    ).toEqual(undefined)
+    expect(
+      XEUtils.max(null)
+    ).toEqual(undefined)
+    expect(
+      XEUtils.max([])
+    ).toEqual(undefined)
+    expect(
+      XEUtils.max([1, 3, 2])
+    ).toEqual(3)
+    expect(
+      XEUtils.max([-3, -1, -2])
+    ).toEqual(-1)
+    expect(
+      XEUtils.max(['b', 'a', 'c'])
+    ).toEqual('c')
+    expect(
+      XEUtils.max([NaN, 1])
+    ).toBeNaN()
+    expect(
+      XEUtils.max([1, NaN])
+    ).toEqual(1)
+    expect(
+      XEUtils.max([null, undefined])
+    ).toEqual(undefined)
+    expect(
+      XEUtils.max([{ v: 3 }, { v: 9 }], 'v')
+    ).toEqual({ v: 9 })
+    expect(
+      XEUtils.max([{ v: 3 }, { v: 9 }], item => item.v)
+    ).toEqual({ v: 9 })
+  })
+
+  test('min()', () => {
+    expect(
+      XEUtils.min()
+    ).toEqual(undefined)
+    expect(
+      XEUtils.min(null)
+    ).toEqual(undefined)
+    expect(
+      XEUtils.min([])
+    ).toEqual(undefined)
+    expect(
+      XEUtils.min([3, 1, 2])
+    ).toEqual(1)
+    expect(
+      XEUtils.min(['b', 'a', 'c'])
+    ).toEqual('a')
+    expect(
+      XEUtils.min([NaN, 1])
+    ).toBeNaN()
+    expect(
+      XEUtils.min([1, NaN])
+    ).toEqual(1)
+    expect(
+      XEUtils.min([null, undefined])
+    ).toEqual(undefined)
+    expect(
+      XEUtils.min([null, undefined, 2])
+    ).toEqual(2)
+    expect(
+      XEUtils.min([{ v: 3 }, { v: 9 }], 'v')
+    ).toEqual({ v: 3 })
+    expect(
+      XEUtils.min([{ v: 3 }, { v: 9 }], item => item.v)
+    ).toEqual({ v: 3 })
   })
 })

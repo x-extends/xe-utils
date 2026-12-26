@@ -28,7 +28,8 @@ function uniq (array, iterate, context) {
   } else {
     each(array, function (value) {
       if (!includes(result, value)) {
-        result.push(value)
+        // -0 归一为 +0
+        result.push(value === 0 ? 0 : value)
       }
     })
   }

@@ -37,8 +37,10 @@ const copy = XEUtils.clone(originalObj, true)
 判断是否非数值，如果 `val` 是一个 `NaN`，返回 `true`，否则返回 `false`。
 
 ```javascript
-isNaN(undefined) // true
+// 与原生 isNaN 的差异：原生会先转换类型，undefined/字符串转 NaN 后返回 true；XEUtils 只对 number 类型判断
+window.isNaN(undefined) // true
 XEUtils.isNaN(undefined) // false
+XEUtils.isNaN('abc') // false
 XEUtils.isNaN(NaN) // true
 ```
 
@@ -211,6 +213,16 @@ XEUtils.isEmpty([]) // true
 XEUtils.isNull(0) // false
 XEUtils.isNull('') // false
 XEUtils.isNull(null) // true
+```
+
+#### `eqNull(val)`
+判断是否为 `null` 或 `undefined`。
+
+```javascript
+XEUtils.eqNull(0) // false
+XEUtils.eqNull('') // false
+XEUtils.eqNull(null) // true
+XEUtils.eqNull(undefined) // true
 ```
 
 #### `isSymbol(val)`
@@ -464,6 +476,15 @@ XEUtils.range(0, 10, 2) // [0, 2, 4, 6, 8]
 
 ### Object
 
+#### `hasOwnProp(obj, key)`
+判断对象自身属性中是否具有指定的属性（不含原型链上的属性）。
+
+```javascript
+XEUtils.hasOwnProp({a: 11}, 'b') // false
+XEUtils.hasOwnProp({a: 11}, 'a') // true
+XEUtils.hasOwnProp({a: {b: 11}}, 'a') // true
+```
+
 #### `has(obj, property)`
 检查键、路径是否是该对象的属性。
 
@@ -705,7 +726,8 @@ let func = XEUtils.throttle(function (msg) {
 }, 300)
 func('执行一次')
 func.cancel()
-func('取消后中断计时，再次调用会马上执行')
+// 取消后再次调用会立即执行（因为内部没有待触发的计时器）
+func('取消后再次调用会马上执行')
 ```
 
 #### `debounce(callback, wait[, options])`
@@ -736,7 +758,8 @@ let func = XEUtils.debounce(function (msg) {
 }, 300)
 func('计时结束之前执行一次')
 func.cancel()
-func('取消后中重新计时，在计时结束之前执行')
+// 取消后重新计时，在计时结束之前不会执行
+func('取消后重新计时，在计时结束之前执行')
 ```
 
 ---
@@ -935,6 +958,14 @@ XEUtils.filter([{value: 11}, {value: 22}], item => item.value > 11) // [{value: 
 XEUtils.find([{value: 11}, {value: 22}], item => item.value === 55) // null
 ```
 
+#### `findLast(obj, iterate[, context])`
+从右至左遍历，匹配最近的一条数据。
+
+```javascript
+XEUtils.findLast([{value: 11}, {value: 22}], item => item.value === 22) // {value: 22}
+XEUtils.findLast([{value: 11}, {value: 22}], item => item.value === 55) // undefined
+```
+
 #### `findKey(obj, iterate[, context])`
 查找匹配第一条数据的键。
 
@@ -996,7 +1027,7 @@ XEUtils.toArray(document.querySelectorAll('div')) // [...]
 XEUtils.reduce([22, 66, 88], (previous, item) => previous + item) // 176
 ```
 
-#### `zip(...[])`
+#### `zip(...array)`
 将每个数组中相应位置的值合并在一起。
 
 ```javascript
@@ -1031,7 +1062,11 @@ XEUtils.uniq([{a: 1, b: 11}, {a: 1, b: 22}, {a: 4, b: 33}, {a: 5, bb: 44}], 'a')
 // [{a: 1, b: 11}, {a: 4, b: 33}, {a: 5, bb: 44}]
 
 XEUtils.uniq([{a: 1, b: 11}, {a: 1, b: 22}, {a: 4, b: 33}, {a: 5, b: 44}], (item) => item.a)
-// [{a: 1, b: 11}, {a: 4, b: 33}, {a: 5, bb: 44}]
+// [{a: 1, b: 11}, {a: 4, b: 33}, {a: 5, b: 44}]
+
+// 第三个参数可指定回调函数执行时的 this 上下文
+XEUtils.uniq([{a: 1}, {a: 1}], function (item) { return this.prefix + item.a }, {prefix: 'p'})
+// [{a: 1}]
 ```
 
 #### `union(...array)`
@@ -2186,6 +2221,7 @@ XEUtils.unescape('&lt;a&gt;link&lt;/a&gt;') // '<a>link</a>'
 
 ```javascript
 XEUtils.camelCase('project-name') // 'projectName'
+XEUtils.camelCase('project_name_value') // 'projectNameValue'
 ```
 
 #### `kebabCase(str)`
