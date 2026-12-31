@@ -131,7 +131,8 @@ function toArrayTree (array, options) {
     }
   }
 
-  if (optStrict) {
+  // 指定 data 时，子节点挂在包装对象上，不应清理原始记录。
+  if (optStrict && !optData) {
     strictTree(array, optChildren)
   }
 
