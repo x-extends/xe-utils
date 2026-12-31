@@ -339,6 +339,15 @@ describe('Date functions', () => {
       XEUtils.toStringDate('2017-12-20 10:10:30.9999999')
     ).toEqual(new Date(2017, 11, 20, 10, 10, 30, 999))
     expect(
+      XEUtils.toStringDate('2017-12-20T10:10:30Z')
+    ).toEqual(new Date('2017-12-20T10:10:30.000Z'))
+    expect(
+      XEUtils.toStringDate('2017-12-20T10:10:30+0800')
+    ).toEqual(new Date('2017-12-20T02:10:30.000Z'))
+    expect(
+      XEUtils.toStringDate('2017-12-20T10:10:30-03:30')
+    ).toEqual(new Date('2017-12-20T13:40:30.000Z'))
+    expect(
       XEUtils.toStringDate('2017-12-20T10:10:30.4+0800')
     ).toEqual(new Date('2017-12-20T10:10:30.400+08:00'))
     expect(

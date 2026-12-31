@@ -32,7 +32,8 @@ var place = '.{1}'
 var d1Or2RE = place + d1or2
 var dzZ = '(([zZ])|([-+]\\d{2}:?\\d{2}))'
 
-var defaulParseStrs = [d3or4, d1Or2RE, d1Or2RE, d1Or2RE, d1Or2RE, d1Or2RE, place + d1or7, dzZ]
+var optMilliseconds = '(?:' + place + d1or7 + ')?'
+var defaulParseStrs = [d3or4, d1Or2RE, d1Or2RE, d1Or2RE, d1Or2RE, d1Or2RE, optMilliseconds, dzZ]
 var defaulParseREs = []
 
 for (var len = defaulParseStrs.length - 1; len >= 0; len--) {
