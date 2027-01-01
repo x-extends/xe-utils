@@ -910,6 +910,18 @@ describe('Number functions', () => {
       XEUtils.toNumberString(1e-9)
     ).toEqual('0.000000001')
     expect(
+      XEUtils.toNumberString('123e-1')
+    ).toEqual('12.3')
+    expect(
+      XEUtils.toNumberString('-12.34e-1')
+    ).toEqual('-1.234')
+    expect(
+      XEUtils.toNumberString('123e-3')
+    ).toEqual('0.123')
+    expect(
+      XEUtils.toNumberString('1.23e+2')
+    ).toEqual('123')
+    expect(
       XEUtils.toNumberString('1e-9')
     ).toEqual('0.000000001')
     expect(
