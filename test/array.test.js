@@ -1933,6 +1933,15 @@ describe('Array functions', () => {
     ).toEqual([undefined])
   })
 
+  test('toArrayTree() keeps empty fields on wrapped records in strict mode', () => {
+    const items = []
+    const row = { id: 1, items }
+    const [node] = XEUtils.toArrayTree([row], { strict: true, data: 'row', children: 'items' })
+
+    expect(node.row).toBe(row)
+    expect(row.items).toBe(items)
+  })
+
   test('toArrayTree()', () => {
     expect(
       XEUtils.toArrayTree()
