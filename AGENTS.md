@@ -118,9 +118,9 @@ xe-utils/
   npm run lib                      # 构建全部产物
   npm test                         # 构建 + 全量测试
   npm run lint:es                  # eslint src/**
-  npm run lint:ox                  # oxfmt --check src/***
-  npm run esfix / npm run oxfix    # 自动修复
+  npm run esfix                    # 自动修复
   ```
+- 只使用 eslint 相关命令，ox 只是作为保留，禁止执行
 
 ## 8. 新增或修改公开方法的标准清单
 

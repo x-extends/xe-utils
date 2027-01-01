@@ -974,6 +974,15 @@ describe('Date functions', () => {
     expect(
       XEUtils.getWhatYear('2017-02-28', 1)
     ).toEqual(new Date(2018, 1, 28))
+
+    // 闰年 2月29日 ± 1年 → 落到非闰年时按原生溢出处理（跳到 3 月 1 日，不钳位）
+    // 注意：与 getWhatMonth 的月末钳位语义不同（getWhatMonth('2016-01-31', 1) 会钳到 2 月末）
+    expect(
+      XEUtils.getWhatYear('2016-02-29', 1)
+    ).toEqual(new Date(2017, 2, 1))
+    expect(
+      XEUtils.getWhatYear('2016-02-29', -1)
+    ).toEqual(new Date(2015, 2, 1))
   })
 
   test('getWhatQuarter()', () => {
@@ -1196,6 +1205,14 @@ describe('Date functions', () => {
     expect(
       XEUtils.getWhatWeek('2017-12-20', 1, 0)
     ).toEqual(new Date(2017, 11, 31))
+
+    // 跨年边界：年末 +1 周 → 次年；闰年 2月29日 +1 周 → 3 月
+    expect(
+      XEUtils.getWhatWeek('2017-12-31', 1)
+    ).toEqual(new Date(2018, 0, 7))
+    expect(
+      XEUtils.getWhatWeek('2016-02-29', 1)
+    ).toEqual(new Date(2016, 2, 7))
 
     expect(
       XEUtils.getWhatWeek('2017-12-01', 0, 0, 0)
