@@ -1,14 +1,14 @@
 var keys = require('./keys')
 
 /**
-  * 接收一个函数作为累加器，数组中的每个值（从左到右）开始合并，最终为一个值。
-  *
-  * @param {Array} array 数组
-  * @param {Function} callback 方法
-  * @param {Object} initialValue 初始值
-  * @return {Number}
-  */
-function reduce (array, callback, initialValue) {
+ * 接收一个函数作为累加器，数组中的每个值（从左到右）开始合并，最终为一个值。
+ *
+ * @param {Array} array 数组
+ * @param {Function} callback 方法
+ * @param {Object} initialValue 初始值
+ * @return {Number}
+ */
+function reduce(array, callback, initialValue) {
   var isInitialVal = arguments.length > 2
   if (!array) {
     return isInitialVal ? initialValue : undefined

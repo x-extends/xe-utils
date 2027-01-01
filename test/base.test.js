@@ -1,3 +1,4 @@
+/* eslint-disable no-whitespace-before-property */
 /* eslint-disable prefer-regex-literals */
 
 const XEUtils = require('../src')
@@ -3218,6 +3219,26 @@ describe('Base functions', () => {
     XEUtils.set(obj5, 'aa', val5)
     expect(obj5.aa === val5).toEqual(true)
 
+    // foo[n] 形态危险段回归：不得污染全局原型
+    const p1 = {}
+    XEUtils.set(p1, '__proto__[0]', 1)
+    expect(p1[0] === undefined).toEqual(true)
+    expect(({} [0]) === undefined).toEqual(true)
+
+    const p2 = {}
+    XEUtils.set(p2, 'constructor[0]', 1)
+    expect(p2[0] === undefined).toEqual(true)
+    expect(Object[0] === undefined).toEqual(true)
+
+    const p3 = {}
+    XEUtils.set(p3, 'x.__proto__[0]', 1)
+    expect(p3.x[0] === undefined).toEqual(true)
+    expect(({} [0]) === undefined).toEqual(true)
+
+    const p4 = {}
+    XEUtils.set(p4, ['__proto__[0]'], 1)
+    expect(({} [0]) === undefined).toEqual(true)
+
     // 返回原对象引用
     const oRef = {}
     expect(XEUtils.set(oRef, 'a', 1) === oRef).toEqual(true)
@@ -3261,6 +3282,12 @@ describe('Base functions', () => {
     expect(XEUtils.get(gsObj, 'a[1].b', 'def')).toEqual('def')
     expect(XEUtils.has(gsObj, 'a[0].b')).toEqual(true)
     expect(XEUtils.has(gsObj, 'a[0].c')).toEqual(false)
+
+    // 危险段跳过不污染全局原型
+    const safeObj = {}
+    XEUtils.set(safeObj, 'a.__proto__.polluted', 1)
+    expect(safeObj.a.polluted === 1).toEqual(true)
+    expect(({}).polluted === undefined).toEqual(true)
   })
 
   test('groupBy()', () => {
@@ -3678,6 +3705,21 @@ describe('Base functions', () => {
     // ---- -0 保持 ----
     expect(Object.is(XEUtils.clone(-0), -0)).toBe(true)
     expect(Object.is(XEUtils.clone(-0, true), -0)).toBe(true)
+
+    // ---- 循环引用（深拷贝不应栈溢出，自引用指向拷贝体）----
+    const cyclicObj = { x: 1 }
+    cyclicObj.self = cyclicObj
+    const cyclicObjClone = XEUtils.clone(cyclicObj, true)
+    expect(cyclicObjClone).not.toBe(cyclicObj)
+    expect(cyclicObjClone.self).toBe(cyclicObjClone)
+    expect(cyclicObjClone.x).toBe(1)
+
+    const cyclicArr = [1]
+    cyclicArr.push(cyclicArr)
+    const cyclicArrClone = XEUtils.clone(cyclicArr, true)
+    expect(cyclicArrClone).not.toBe(cyclicArr)
+    expect(cyclicArrClone[1]).toBe(cyclicArrClone)
+    expect(cyclicArrClone[0]).toBe(1)
   })
 
   test('clear()', () => {

@@ -8,21 +8,21 @@ var lastEach = require('./lastEach')
 var clear = require('./clear')
 var eqNull = require('./eqNull')
 
-function pluckProperty (name) {
+function pluckProperty(name) {
   return function (obj, key) {
     return key === name
   }
 }
 
 /**
-  * 移除对象属性
-  *
-  * @param {Object/Array} obj 对象/数组
-  * @param {Function/String} iterate 方法或属性
-  * @param {Object} context 上下文
-  * @return {Object/Array}
-  */
-function remove (obj, iterate, context) {
+ * 移除对象属性
+ *
+ * @param {Object/Array} obj 对象/数组
+ * @param {Function/String} iterate 方法或属性
+ * @param {Object} context 上下文
+ * @return {Object/Array}
+ */
+function remove(obj, iterate, context) {
   if (obj) {
     if (!eqNull(iterate)) {
       var removeKeys = []
@@ -36,7 +36,7 @@ function remove (obj, iterate, context) {
         }
       })
       if (isArray(obj)) {
-        lastEach(removeKeys, function (item, key) {
+        lastEach(removeKeys, function (item) {
           rest.push(obj[item])
           obj.splice(item, 1)
         })

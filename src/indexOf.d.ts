@@ -3,11 +3,11 @@
  * @param obj 对象
  * @param val 值
  */
-export declare function indexOf(obj: any, val: any): number;
+export declare function indexOf(obj: any, val: any): number
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    indexOf: typeof indexOf;
+    indexOf: typeof indexOf
   }
 }
 

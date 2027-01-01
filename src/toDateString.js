@@ -25,7 +25,7 @@ var eqNull = require('./eqNull')
 
 var padStart = require('./padStart')
 
-function handleCustomTemplate (date, formats, match, value) {
+function handleCustomTemplate(date, formats, match, value) {
   var format = formats[match]
   if (format) {
     if (isFunction(format)) {
@@ -40,14 +40,14 @@ function handleCustomTemplate (date, formats, match, value) {
 var dateFormatRE = /\[([^\]]+)]|y{2,4}|M{1,2}|d{1,2}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|S{1,3}|Z{1,2}|W{1,2}|D{1,3}|[aAeEq]/g
 
 /**
-  * 日期格式化为字符串，转义符号 []
-  *
-  * @param {Date} date 日期或数字
-  * @param {String} format 输出日期格式(年份(yy|yyyy)、月份(M|MM自动补0)、天(d|dd自动补0)、12小时制(h|hh自动补0)、24小时制(H|HH自动补0)、分钟(m|mm自动补0)、秒(s|ss自动补0)、毫秒(S|SSS自动补0)、D当年的第几天、a/A上午下午、e/E星期几、w当年的第几周、W当月的第几周、q当年第几个季度、Z时区)
-  * @param {Object} options {formats: {q: ['日', '一', '二', '三', '四', '五', '六'], E: function (value, match, date) {return '三'}, }} 自定义格式化模板
-  * @return {String}
-  */
-function toDateString (date, format, options) {
+ * 日期格式化为字符串，转义符号 []
+ *
+ * @param {Date} date 日期或数字
+ * @param {String} format 输出日期格式(年份(yy|yyyy)、月份(M|MM自动补0)、天(d|dd自动补0)、12小时制(h|hh自动补0)、24小时制(H|HH自动补0)、分钟(m|mm自动补0)、秒(s|ss自动补0)、毫秒(S|SSS自动补0)、D当年的第几天、a/A上午下午、e/E星期几、w当年的第几周、W当月的第几周、q当年第几个季度、Z时区)
+ * @param {Object} options {formats: {q: ['日', '一', '二', '三', '四', '五', '六'], E: function (value, match, date) {return '三'}, }} 自定义格式化模板
+ * @return {String}
+ */
+function toDateString(date, format, options) {
   if (date) {
     date = toStringDate(date)
     if (isValidDate(date)) {
@@ -56,7 +56,7 @@ function toDateString (date, format, options) {
       var hours = date.getHours()
       var apm = hours < 12 ? 'am' : 'pm'
       var baseFormats = setupDefaults.parseDateRules || setupDefaults.formatStringMatchs
-      var formats = opts.formats ? assign({}, baseFormats, opts.formats) : (baseFormats || {})
+      var formats = opts.formats ? assign({}, baseFormats, opts.formats) : baseFormats || {}
       var firstDay = eqNull(opts.firstDay) ? setupDefaults.firstDayOfWeek : opts.firstDay
       var fy = function (match, length) {
         return helperStringSubstring('' + helperDateGetFullYear(date), 4 - length)

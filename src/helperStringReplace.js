@@ -1,4 +1,4 @@
-function helperStringReplace (str, searchValue, replaceValue) {
+function helperStringReplace(str, searchValue, replaceValue) {
   return str.replace(searchValue, replaceValue)
 }
 

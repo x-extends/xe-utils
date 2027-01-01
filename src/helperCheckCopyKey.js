@@ -1,4 +1,4 @@
-function helperCheckCopyKey (key) {
+function helperCheckCopyKey(key) {
   return key !== '__proto__' && key !== 'constructor'
 }
 

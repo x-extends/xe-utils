@@ -12,7 +12,7 @@ var toFixed = require('./toFixed')
  * @param { Number } num2 减数
  * @return {Number}
  */
-function subtract (num1, num2) {
+function subtract(num1, num2) {
   var subtrahend = toNumber(num1)
   var minuend = toNumber(num2)
   var str1 = toNumberString(subtrahend)
@@ -20,7 +20,7 @@ function subtract (num1, num2) {
   var digit1 = helperNumberDecimal(str1)
   var digit2 = helperNumberDecimal(str2)
   var ratio = helperMathPow(10, Math.max(digit1, digit2))
-  var precision = (digit1 >= digit2) ? digit1 : digit2
+  var precision = digit1 >= digit2 ? digit1 : digit2
   return parseFloat(toFixed((subtrahend * ratio - minuend * ratio) / ratio, precision))
 }
 

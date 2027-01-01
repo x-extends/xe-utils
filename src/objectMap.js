@@ -3,14 +3,14 @@ var isFunction = require('./isFunction')
 var property = require('./property')
 
 /**
-  * 指定方法后的返回值组成的新对象
-  *
-  * @param {Object} obj 对象/数组
-  * @param {Function} iterate(item, index, obj) 回调
-  * @param {Object} context 上下文
-  * @return {Object}
-  */
-function objectMap (obj, iterate, context) {
+ * 指定方法后的返回值组成的新对象
+ *
+ * @param {Object} obj 对象/数组
+ * @param {Function} iterate(item, index, obj) 回调
+ * @param {Object} context 上下文
+ * @return {Object}
+ */
+function objectMap(obj, iterate, context) {
   var result = {}
   if (obj) {
     if (iterate) {

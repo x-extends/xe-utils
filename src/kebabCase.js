@@ -17,7 +17,7 @@ var kebabDashesRE = /([-]+)/g
 var kebabCase1PartsRE = /[A-Z]+[a-z]*/g
 var kebabCase1SegRE = /([A-Z]+)([a-z]*)/
 
-function replacerCase1 (text, prevLower, rest) {
+function replacerCase1(text, prevLower, rest) {
   var parts = rest.match(kebabCase1PartsRE)
   var result = prevLower
   for (var i = 0; i < parts.length; i++) {
@@ -34,12 +34,12 @@ function replacerCase1 (text, prevLower, rest) {
   return result
 }
 
-function replacerCase2 (text, upper, nextLower) {
+function replacerCase2(text, upper, nextLower) {
   var upperLen = upper.length
   return helperStringLowerCase(helperStringSubstring(upper, 0, upperLen - 1) + '-' + helperStringSubstring(upper, upperLen - 1, upperLen) + (nextLower || ''))
 }
 
-function replacerBoundary (text, prevLower, upper, nextLower, index) {
+function replacerBoundary(text, prevLower, upper, nextLower, index) {
   var upperLen = upper.length
   if (upperLen > 1) {
     if (prevLower) {
@@ -52,7 +52,7 @@ function replacerBoundary (text, prevLower, upper, nextLower, index) {
   return (prevLower || '') + (index ? '-' : '') + helperStringLowerCase(upper) + (nextLower || '')
 }
 
-function cachePut (key, value) {
+function cachePut(key, value) {
   if (kebabCacheSize >= kebabCacheLimit) {
     kebabCacheMaps = helperCreateEmptyObj()
     kebabCacheSize = 0
@@ -61,7 +61,7 @@ function cachePut (key, value) {
   kebabCacheSize++
 }
 
-function kebabCase (str) {
+function kebabCase(str) {
   str = toValueString(str)
   var cached = kebabCacheMaps[str]
   if (cached !== undefined) {
@@ -72,15 +72,7 @@ function kebabCase (str) {
   if (kebabAllUpperRE.test(str)) {
     rest = helperStringLowerCase(str)
   } else {
-    rest = helperStringReplace(
-      helperStringReplace(
-        helperStringReplace(str, kebabCase1RE, replacerCase1),
-        kebabCase2RE,
-        replacerCase2
-      ),
-      kebabBoundaryRE,
-      replacerBoundary
-    )
+    rest = helperStringReplace(helperStringReplace(helperStringReplace(str, kebabCase1RE, replacerCase1), kebabCase2RE, replacerCase2), kebabBoundaryRE, replacerBoundary)
     var restLen = rest.length
     rest = helperStringReplace(rest, kebabDashesRE, function (text, flag, index) {
       return index && index + flag.length < restLen ? '-' : ''

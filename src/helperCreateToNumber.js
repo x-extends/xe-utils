@@ -1,6 +1,6 @@
 var helperStringReplace = require('./helperStringReplace')
 
-function helperCreateToNumber (handle) {
+function helperCreateToNumber(handle) {
   return function (str) {
     if (str) {
       var num = handle(str && str.replace ? helperStringReplace(str, /,/g, '') : str)

@@ -9,13 +9,13 @@ var toStringDate = require('./toStringDate')
 var isValidDate = require('./isValidDate')
 
 /**
-  * 返回两个日期之间差距,如果结束日期小于开始日期done为fasle
-  *
-  * @param {Date} startDate 开始日期
-  * @param {Date} endDate 结束日期或当期日期
-  * @return {Object}
-  */
-function getDateDiff (startDate, endDate) {
+ * 返回两个日期之间差距,如果结束日期小于开始日期done为fasle
+ *
+ * @param {Date} startDate 开始日期
+ * @param {Date} endDate 结束日期或当期日期
+ * @return {Object}
+ */
+function getDateDiff(startDate, endDate) {
   var result = { done: false, status: false, time: 0 }
   startDate = toStringDate(startDate)
   endDate = endDate ? toStringDate(endDate) : helperNewEmptyDate()

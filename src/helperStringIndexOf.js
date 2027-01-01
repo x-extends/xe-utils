@@ -1,4 +1,4 @@
-function helperStringIndexOf (str, v) {
+function helperStringIndexOf(str, v) {
   return str.indexOf(v)
 }
 

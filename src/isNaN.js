@@ -1,7 +1,6 @@
 var isNumber = require('./isNumber')
 
-/* eslint-disable eqeqeq */
-function isNumberNaN (obj) {
+function isNumberNaN(obj) {
   return isNumber(obj) && isNaN(obj)
 }
 

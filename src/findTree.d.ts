@@ -1,14 +1,14 @@
 export interface FindTerrResult<T = any> {
-  index: number;
-  item: T;
-  path: Array<string>;
-  items: T[];
-  parent: T;
-  nodes: T[];
+  index: number
+  item: T
+  path: Array<string>
+  items: T[]
+  parent: T
+  nodes: T[]
 }
 
 export interface FindTreeOptions {
-  children?: string;
+  children?: string
 }
 
 /**
@@ -18,11 +18,11 @@ export interface FindTreeOptions {
  * @param {Object} options {children: 'children'}
  * @param {Object} context 上下文
  */
-export declare function findTree<T, C = any>(list: T[] | undefined, iterate: (this: C, item: T, index: number, items: T[], path: string[], parent: T, nodes: T[]) => boolean, options?: FindTreeOptions, context?: C): FindTerrResult<T>;
+export declare function findTree<T, C = any>(list: T[] | undefined, iterate: (this: C, item: T, index: number, items: T[], path: string[], parent: T, nodes: T[]) => boolean, options?: FindTreeOptions, context?: C): FindTerrResult<T>
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    findTree: typeof findTree;
+    findTree: typeof findTree
   }
 }
 

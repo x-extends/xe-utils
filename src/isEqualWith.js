@@ -12,12 +12,17 @@ var isUndefined = require('./isUndefined')
  * @param {Function} func 自定义函数
  * @return {Boolean}
  */
-function isEqualWith (obj1, obj2, func) {
+function isEqualWith(obj1, obj2, func) {
   if (isFunction(func)) {
-    return helperEqualCompare(obj1, obj2, function (v1, v2, key, obj1, obj2) {
-      var result = func(v1, v2, key, obj1, obj2)
-      return isUndefined(result) ? helperDefaultCompare(v1, v2) : !!result
-    }, func)
+    return helperEqualCompare(
+      obj1,
+      obj2,
+      function (v1, v2, key, obj1, obj2) {
+        var result = func(v1, v2, key, obj1, obj2)
+        return isUndefined(result) ? helperDefaultCompare(v1, v2) : !!result
+      },
+      func
+    )
   }
   return helperEqualCompare(obj1, obj2, helperDefaultCompare)
 }

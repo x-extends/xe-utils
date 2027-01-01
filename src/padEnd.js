@@ -8,14 +8,14 @@ var helperArraySlice = require('./helperArraySlice')
 var fnPadEnd = String.prototype.padEnd
 
 /**
-  * 用指定字符从后面开始补全字符串
-  *
-  * @param {String} str 字符串
-  * @param {Number} targetLength 结果长度
-  * @param {String} padString 补全字符
-  * @return {String}
-  */
-function padEnd (str, targetLength, padString) {
+ * 用指定字符从后面开始补全字符串
+ *
+ * @param {String} str 字符串
+ * @param {Number} targetLength 结果长度
+ * @param {String} padString 补全字符
+ * @return {String}
+ */
+function padEnd(str, targetLength, padString) {
   var rest = toValueString(str)
   targetLength = targetLength >> 0
   if (isUndefined(padString)) {

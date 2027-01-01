@@ -5,7 +5,7 @@ var unzip = require('./unzip')
  *
  * @param {Array*} array 数组
  */
-function zip () {
+function zip() {
   return unzip(arguments)
 }
 

@@ -1,11 +1,11 @@
 var isArray = require('./isArray')
 
 /**
-  * 与 zip 相反
-  *
-  * @param {Array} arrays 数组集合
-  */
-function unzip (arrays) {
+ * 与 zip 相反
+ *
+ * @param {Array} arrays 数组集合
+ */
+function unzip(arrays) {
   var result = []
   if (!arrays || !arrays.length) {
     return result

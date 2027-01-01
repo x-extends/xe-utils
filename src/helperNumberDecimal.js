@@ -1,4 +1,4 @@
-function helperNumberDecimal (numStr) {
+function helperNumberDecimal(numStr) {
   return (numStr.split('.')[1] || '').length
 }
 

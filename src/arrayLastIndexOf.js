@@ -1,4 +1,4 @@
-function arrayLastIndexOf (list, val) {
+function arrayLastIndexOf(list, val) {
   if (list.lastIndexOf) {
     return list.lastIndexOf(val)
   }

@@ -11,14 +11,15 @@ var keys = require('./keys')
 
 var every = require('./every')
 
-function helperEqualCompare (val1, val2, compare, func, key, obj1, obj2) {
+function helperEqualCompare(val1, val2, compare, func, key, obj1, obj2) {
   if (val1 === val2) {
     return true
   }
   if (val1 && val2 && !isNumber(val1) && !isNumber(val2) && !isString(val1) && !isString(val2)) {
     if (isRegExp(val1)) {
       return compare('' + val1, '' + val2, key, obj1, obj2)
-    } if (isDate(val1) || isBoolean(val1)) {
+    }
+    if (isDate(val1) || isBoolean(val1)) {
       return compare(+val1, +val2, key, obj1, obj2)
     } else {
       var result, val1Keys, val2Keys

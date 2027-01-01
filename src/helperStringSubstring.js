@@ -1,4 +1,4 @@
-function helperStringSubstring (str, start, end) {
+function helperStringSubstring(str, start, end) {
   return str.substring(start, end)
 }
 

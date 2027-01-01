@@ -9,7 +9,7 @@ var toNumber = require('./toNumber')
  * @param { Number } num2 数值2
  * @return {Number}
  */
-function multiply (num1, num2) {
+function multiply(num1, num2) {
   var multiplier = toNumber(num1)
   var multiplicand = toNumber(num2)
   return helperMultiply(multiplier, multiplicand)

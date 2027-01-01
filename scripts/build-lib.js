@@ -12,6 +12,10 @@ function copyDir (src, dest) {
     if (stat.isDirectory()) {
       fs.mkdirSync(d, { recursive: true })
       copyDir(s, d)
+    } else if (name.endsWith('.js')) {
+      const code = fs.readFileSync(s, 'utf8')
+      const replaced = code.replace(/(['"])@VERSION\1/g, `$1${config.version}$1`)
+      fs.writeFileSync(d, replaced, 'utf8')
     } else {
       fs.copyFileSync(s, d)
     }

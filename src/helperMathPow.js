@@ -1,4 +1,4 @@
-function helperMathPow (x, y) {
+function helperMathPow(x, y) {
   return Math.pow(x, y)
 }
 

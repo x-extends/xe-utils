@@ -7,7 +7,7 @@ var helperStringMatch = require('./helperStringMatch')
 
 var unserialize = require('./unserialize')
 
-function parseURLQuery (uri) {
+function parseURLQuery(uri) {
   return unserialize(uri.split('?')[1] || '')
 }
 
@@ -15,7 +15,7 @@ function parseURLQuery (uri) {
  * 解析 URL 参数
  * @param ulr 字符串
  */
-function parseUrl (url) {
+function parseUrl(url) {
   var hashs, portText, searchs, parsed
   var href = '' + url
   if (helperStringIndexOf(href, '//') === 0) {
@@ -57,7 +57,7 @@ function parseUrl (url) {
   hashs = helperStringMatch(parsed.hash, /#((.*)\?|(.*))/)
   parsed.pathname = helperStringReplace(parsed.path, /(\?|#.*).*/, '')
   parsed.origin = parsed.protocol + '//' + parsed.host
-  parsed.hashKey = hashs ? (hashs[2] || hashs[1] || '') : ''
+  parsed.hashKey = hashs ? hashs[2] || hashs[1] || '' : ''
   parsed.hashQuery = parseURLQuery(parsed.hash)
   parsed.searchQuery = parseURLQuery(parsed.search)
   return parsed

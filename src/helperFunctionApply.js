@@ -1,4 +1,4 @@
-function helperFunctionApply (fn, context, args) {
+function helperFunctionApply(fn, context, args) {
   return fn.apply(context, args)
 }
 

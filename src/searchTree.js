@@ -2,7 +2,7 @@ var helperCreateTreeFunc = require('./helperCreateTreeFunc')
 
 var assign = require('./assign')
 
-function searchTreeItem (matchParent, parent, obj, iterate, context, path, nodes, parseChildren, opts) {
+function searchTreeItem(matchParent, parent, obj, iterate, context, path, nodes, parseChildren, opts) {
   var rests = []
   if (!obj) {
     return rests
@@ -53,14 +53,14 @@ function searchTreeItem (matchParent, parent, obj, iterate, context, path, nodes
 }
 
 /**
-  * 从树结构中根据回调查找数据
-  *
-  * @param {Object} obj 对象/数组
-  * @param {Function} iterate(item, index, items, path, parent, nodes) 回调
-  * @param {Object} options {children: 'children'}
-  * @param {Object} context 上下文
-  * @return {Array}
-  */
+ * 从树结构中根据回调查找数据
+ *
+ * @param {Object} obj 对象/数组
+ * @param {Function} iterate(item, index, items, path, parent, nodes) 回调
+ * @param {Object} options {children: 'children'}
+ * @param {Object} context 上下文
+ * @return {Array}
+ */
 var searchTree = helperCreateTreeFunc(function (parent, obj, iterate, context, path, nodes, parseChildren, opts) {
   return searchTreeItem(0, parent, obj, iterate, context, path, nodes, parseChildren, opts)
 })

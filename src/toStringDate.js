@@ -12,15 +12,15 @@ var isNumber = require('./isNumber')
 var isDate = require('./isDate')
 var padEnd = require('./padEnd')
 
-function getParseRule (txt) {
+function getParseRule(txt) {
   return '(\\d{' + txt + '})'
 }
 
-function toParseNum (num) {
+function toParseNum(num) {
   return isNaN(num) ? num : staticParseInt(num)
 }
 
-function getObjUTCDateTime (resMaps) {
+function getObjUTCDateTime(resMaps) {
   return Date.UTC(staticParseInt(resMaps.y), resMaps.M ? staticParseInt(resMaps.M) : 0, resMaps.d ? staticParseInt(resMaps.d) : 1, resMaps.H ? staticParseInt(resMaps.H) : 0, resMaps.m ? staticParseInt(resMaps.m) : 0, resMaps.s ? staticParseInt(resMaps.s) : 0, resMaps.S ? staticParseInt(resMaps.S) : 0)
 }
 
@@ -46,7 +46,7 @@ for (var len = defaulParseStrs.length - 1; len >= 0; len--) {
 /**
  * 解析默认格式
  */
-function parseDefaultRules (str) {
+function parseDefaultRules(str) {
   var matchRest
   var resMaps = { y: '', M: '', d: '', H: '', m: '', s: '', S: '', Z: '' }
   for (var i = 0, dfrLen = defaulParseREs.length; i < dfrLen; i++) {
@@ -99,7 +99,7 @@ var cacheFormatMaps = helperCreateEmptyObj()
 /**
  * 解析自定义格式
  */
-function parseCustomRules (str, format) {
+function parseCustomRules(str, format) {
   var cacheItem = cacheFormatMaps[format]
   if (!cacheItem) {
     var posIndexs = []
@@ -132,7 +132,7 @@ function parseCustomRules (str, format) {
 /**
  * 解析时区
  */
-function parseTimeZone (resMaps) {
+function parseTimeZone(resMaps) {
   // 如果为UTC 时间
   if (/^[zZ]/.test(resMaps.Z)) {
     return helperNewDateByTime(getObjUTCDateTime(resMaps))
@@ -149,13 +149,13 @@ function parseTimeZone (resMaps) {
 }
 
 /**
-  * 字符串转为日期
-  *
-  * @param {String/Number/Date} str 日期或数字
-  * @param {String} format 解析日期格式(yyyy年份、MM月份、dd天、hh(12)HH(24)小时、mm分钟、ss秒、SSS毫秒、Z时区)
-  * @return {Date}
-  */
-function toStringDate (str, format) {
+ * 字符串转为日期
+ *
+ * @param {String/Number/Date} str 日期或数字
+ * @param {String} format 解析日期格式(yyyy年份、MM月份、dd天、hh(12)HH(24)小时、mm分钟、ss秒、SSS毫秒、Z时区)
+ * @return {Date}
+ */
+function toStringDate(str, format) {
   if (str) {
     var isDType = isDate(str)
     if (isDType || ((!format || isNumber(str)) && /^[0-9]{11,15}$/.test(str))) {

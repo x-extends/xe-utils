@@ -9,7 +9,7 @@ var toFormatOptions = {
  * @param { string } str
  * @param { object | any[] } obj
  */
-function toFormatString (str, obj) {
+function toFormatString(str, obj) {
   return template(str, obj, toFormatOptions)
 }
 

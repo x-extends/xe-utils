@@ -16,7 +16,7 @@ var defaultTemplateRE = /\{{2}([.\w[\]\s]+)\}{2}/g
  * @param {any | any[]} args 对象
  * @param {any} options
  */
-function template (str, args, options) {
+function template(str, args, options) {
   return helperStringReplace(toValueString(str), (options || setupDefaults).tmplRE || defaultTemplateRE, function (match, key) {
     return get(args, trim(key))
   })

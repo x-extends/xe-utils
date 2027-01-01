@@ -15,12 +15,12 @@ var ccUpperRE = /([A-Z]+)/g
 var ccDashAlphaRE = /(-[a-zA-Z])/g
 
 /**
-  * 将带字符串转成驼峰字符串,例如： project-name 转为 projectName
-  *
-  * @param {String} str 字符串
-  * @return {String}
-  */
-function camelCase (str) {
+ * 将带字符串转成驼峰字符串,例如： project-name 转为 projectName
+ *
+ * @param {String} str 字符串
+ * @return {String}
+ */
+function camelCase(str) {
   str = toValueString(str)
   var cached = camelCacheMaps[str]
   if (cached !== undefined) {
@@ -42,16 +42,12 @@ function camelCase (str) {
       // 非首段：首字母大写
       if (upperLen > 2 && index + upperLen < strLen) {
         // 中间大写块
-        return helperStringUpperCase(helperStringSubstring(lower, 0, 1)) +
-          helperStringSubstring(lower, 1, upperLen - 1) +
-          helperStringUpperCase(helperStringSubstring(lower, upperLen - 1, upperLen))
+        return helperStringUpperCase(helperStringSubstring(lower, 0, 1)) + helperStringSubstring(lower, 1, upperLen - 1) + helperStringUpperCase(helperStringSubstring(lower, upperLen - 1, upperLen))
       }
-      return helperStringUpperCase(helperStringSubstring(lower, 0, 1)) +
-        helperStringSubstring(lower, 1, upperLen)
+      return helperStringUpperCase(helperStringSubstring(lower, 0, 1)) + helperStringSubstring(lower, 1, upperLen)
     } else {
       if (upperLen > 1 && index + upperLen < strLen && rest[index + upperLen] !== '-') {
-        return helperStringSubstring(lower, 0, upperLen - 1) +
-          helperStringUpperCase(helperStringSubstring(lower, upperLen - 1, upperLen))
+        return helperStringSubstring(lower, 0, upperLen - 1) + helperStringUpperCase(helperStringSubstring(lower, upperLen - 1, upperLen))
       }
     }
     return lower

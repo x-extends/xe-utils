@@ -1,4 +1,4 @@
-function helperDateGetHours (date) {
+function helperDateGetHours(date) {
   return date.getHours()
 }
 

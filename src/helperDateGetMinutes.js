@@ -1,4 +1,4 @@
-function helperDateGetMinutes (date) {
+function helperDateGetMinutes(date) {
   return date.getMinutes()
 }
 

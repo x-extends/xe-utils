@@ -1,7 +1,7 @@
 var hasOwnProp = require('./hasOwnProp')
 var isArray = require('./isArray')
 
-function helperCreateIterateHandle (prop, useArray, restIndex, matchValue, defaultValue) {
+function helperCreateIterateHandle(prop, useArray, restIndex, matchValue, defaultValue) {
   return function (obj, iterate, context) {
     if (obj && iterate) {
       if (prop && obj[prop]) {

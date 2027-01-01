@@ -6,7 +6,7 @@ var isSymbol = require('./isSymbol')
 var keys = require('./keys')
 var eqNull = require('./eqNull')
 
-function toEscapeString (val) {
+function toEscapeString(val) {
   if (eqNull(val)) {
     return ''
   }
@@ -27,7 +27,7 @@ function toEscapeString (val) {
   return result === '0' && 1 / val === -Infinity ? '-0' : result
 }
 
-function helperFormatEscaper (dataMap) {
+function helperFormatEscaper(dataMap) {
   var replaceRegexp = new RegExp('(?:' + keys(dataMap).join('|') + ')', 'g')
   return function (str) {
     return helperStringReplace(toEscapeString(str), replaceRegexp, function (match) {

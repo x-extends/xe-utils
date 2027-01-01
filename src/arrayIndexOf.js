@@ -1,6 +1,6 @@
 var helperStringIndexOf = require('./helperStringIndexOf')
 
-function arrayIndexOf (list, val) {
+function arrayIndexOf(list, val) {
   if (list.indexOf) {
     return helperStringIndexOf(list, val)
   }

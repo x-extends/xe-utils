@@ -6,14 +6,14 @@ var helperStringRepeat = require('./helperStringRepeat')
 var helperNumberOffsetPoint = require('./helperNumberOffsetPoint')
 
 /**
-  * 将数值四舍五入并格式化为固定小数位的字符串
-  *
-  * @param {string|number} num 数值
-  * @param {number} digits 小数保留位数
-  * @param {number} awayZero 是否远离零四舍五入
-  * @return {String}
-  */
-function toFixed (num, digits, awayZero) {
+ * 将数值四舍五入并格式化为固定小数位的字符串
+ *
+ * @param {string|number} num 数值
+ * @param {number} digits 小数保留位数
+ * @param {number} awayZero 是否远离零四舍五入
+ * @return {String}
+ */
+function toFixed(num, digits, awayZero) {
   digits = digits >> 0
   // 负精度无意义，钳制为 0，避免产生 '123.' 之类的尾随小数点
   if (digits < 0) {

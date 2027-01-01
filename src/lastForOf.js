@@ -2,10 +2,10 @@ var isArray = require('./isArray')
 var keys = require('./keys')
 
 /**
-  * 已废弃
-  * @deprecated
-  */
-function lastForOf (obj, iterate, context) {
+ * 已废弃
+ * @deprecated
+ */
+function lastForOf(obj, iterate, context) {
   if (obj) {
     var len, list
     if (isArray(obj)) {

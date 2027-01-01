@@ -1,4 +1,4 @@
-function helperDateGetSeconds (date) {
+function helperDateGetSeconds(date) {
   return date.getSeconds()
 }
 

@@ -1,4 +1,4 @@
-function helperArraySlice (v, start, end) {
+function helperArraySlice(v, start, end) {
   return v.slice(start, end)
 }
 

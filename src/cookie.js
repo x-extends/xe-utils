@@ -29,27 +29,33 @@ var COOKIE_ATTRS = ['expires', 'path', 'domain', 'secure']
 var UNIT_RE = /^([0-9]+)(y|M|d|H|h|m|s)$/
 var TS_RE = /^[0-9]{11,13}$/
 
-function toCookieUnitTime (unit, expires) {
+function toCookieUnitTime(unit, expires) {
   var num = parseFloat(expires)
   var nowdate = helperNewEmptyDate()
   var time = helperDateGetTime(nowdate)
   switch (unit) {
-    case 'y': return helperDateGetTime(getWhatYear(nowdate, num))
-    case 'M': return helperDateGetTime(getWhatMonth(nowdate, num))
-    case 'd': return helperDateGetTime(getWhatDay(nowdate, num))
+    case 'y':
+      return helperDateGetTime(getWhatYear(nowdate, num))
+    case 'M':
+      return helperDateGetTime(getWhatMonth(nowdate, num))
+    case 'd':
+      return helperDateGetTime(getWhatDay(nowdate, num))
     case 'h':
-    case 'H': return time + num * 60 * 60 * 1000
-    case 'm': return time + num * 60 * 1000
-    case 's': return time + num * 1000
+    case 'H':
+      return time + num * 60 * 60 * 1000
+    case 'm':
+      return time + num * 60 * 1000
+    case 's':
+      return time + num * 1000
   }
   return time
 }
 
-function toCookieUTCString (dateOrTime) {
+function toCookieUTCString(dateOrTime) {
   return (isDate(dateOrTime) ? dateOrTime : helperNewDateByTime(dateOrTime)).toUTCString()
 }
 
-function normalizeExpires (expires) {
+function normalizeExpires(expires) {
   if (isNaN(expires)) {
     return helperStringReplace(expires, UNIT_RE, function (text, num, unit) {
       return toCookieUTCString(toCookieUnitTime(unit, num))
@@ -61,7 +67,7 @@ function normalizeExpires (expires) {
   return toCookieUTCString(toCookieUnitTime('d', expires))
 }
 
-function cookie (name, value, options) {
+function cookie(name, value, options) {
   if (!staticDocument) {
     return false
   }
@@ -90,7 +96,7 @@ function cookie (name, value, options) {
         for (var a = 0; a < COOKIE_ATTRS.length; a++) {
           var key = COOKIE_ATTRS[a]
           if (!isUndefined(opts[key])) {
-            values.push(opts[key] && key === 'secure' ? key : (key + '=' + opts[key]))
+            values.push(opts[key] && key === 'secure' ? key : key + '=' + opts[key])
           }
         }
         staticDocument.cookie = values.join('; ')
@@ -113,28 +119,28 @@ function cookie (name, value, options) {
   return args.length === 1 ? result[name] : result
 }
 
-function hasCookieItem (value) {
+function hasCookieItem(value) {
   return includes(keys(cookie()), value)
 }
 
-function getCookieItem (name) {
+function getCookieItem(name) {
   return cookie(name)
 }
 
-function setCookieItem (name, value, options) {
+function setCookieItem(name, value, options) {
   cookie(name, value, options)
   return cookie
 }
 
-function removeCookieItem (name, options) {
+function removeCookieItem(name, options) {
   cookie(name, '', assign({ expires: -1 }, setupDefaults.cookies, options))
 }
 
-function cookieKeys () {
+function cookieKeys() {
   return keys(cookie())
 }
 
-function cookieJson () {
+function cookieJson() {
   return cookie()
 }
 

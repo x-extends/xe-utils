@@ -8,7 +8,7 @@ var each = require('./each')
  * @param {Number} arr 值数组
  * @return {Object}
  */
-function zipObject (props, arr) {
+function zipObject(props, arr) {
   var result = {}
   arr = arr || []
   each(values(props), function (val, key) {

@@ -8,7 +8,7 @@ var toNumber = require('./toNumber')
  * @param { Number } num2 加数
  * @return {Number}
  */
-function add (num1, num2) {
+function add(num1, num2) {
   return helperNumberAdd(toNumber(num1), toNumber(num2))
 }
 

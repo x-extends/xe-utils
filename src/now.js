@@ -6,8 +6,10 @@ var helperNewEmptyDate = require('./helperNewEmptyDate')
  *
  * @returns Number
  */
-var now = Date.now || function () {
-  return helperDateGetTime(helperNewEmptyDate())
-}
+var now =
+  Date.now ||
+  function () {
+    return helperDateGetTime(helperNewEmptyDate())
+  }
 
 module.exports = now

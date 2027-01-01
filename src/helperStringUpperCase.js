@@ -1,4 +1,4 @@
-function helperStringUpperCase (str) {
+function helperStringUpperCase(str) {
   return str.toUpperCase()
 }
 

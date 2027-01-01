@@ -3,11 +3,11 @@
  * @param date 字符串/日期/时间戳
  * @param offsetNum 月偏移量(默认0)、前几个月、后几个月
  */
-export declare function getDayOfMonth(date: string | Date | number | null | undefined, offsetNum: number): number;
+export declare function getDayOfMonth(date: string | Date | number | null | undefined, offsetNum: number): number
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    getDayOfMonth: typeof getDayOfMonth;
+    getDayOfMonth: typeof getDayOfMonth
   }
 }
 

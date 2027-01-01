@@ -5,7 +5,7 @@ var staticParsePathNames = require('./staticParsePathNames')
 var staticParsePathIdxs = require('./staticParsePathIdxs')
 var helperParsePath = require('./helperParsePath')
 
-function setIsPrototypePolluted (key) {
+function setIsPrototypePolluted(key) {
   return key === '__proto__' || key === 'constructor' || key === 'prototype'
 }
 
@@ -15,7 +15,7 @@ function setIsPrototypePolluted (key) {
  * @param {String/Function} property 键、路径
  * @param {Object} value 值
  */
-function set (obj, property, value) {
+function set(obj, property, value) {
   if (!obj || !helperCheckCopyKey(property)) return obj
 
   // 快路径：已存在的简单属性直接赋值
@@ -40,23 +40,28 @@ function set (obj, property, value) {
 
     if (key === null) {
       // 纯下标段 [n]：原版无条件覆盖（不复用已存在值），容器类型由下一段决定
-      var ra = isEnd ? value : (nextIsIndex ? new Array(nextIdx + 1) : {})
+      var ra = isEnd ? value : nextIsIndex ? new Array(nextIdx + 1) : {}
       cur[idx] = ra
       cur = ra
     } else if (idx === -1) {
       // 普通属性
-      if (setIsPrototypePolluted(key)) continue
+      if (setIsPrototypePolluted(key)) {
+        continue
+      }
       if (cur[key]) {
         if (isEnd) cur[key] = value
         cur = cur[key]
       } else {
-        var ro = isEnd ? value : (nextIsIndex ? new Array(nextIdx + 1) : {})
+        var ro = isEnd ? value : nextIsIndex ? new Array(nextIdx + 1) : {}
         cur[key] = ro
         cur = ro
       }
     } else {
       // 对象内数组元素 foo[n]
-      var r = isEnd ? value : (nextIsIndex ? new Array(nextIdx + 1) : {})
+      if (setIsPrototypePolluted(key)) {
+        continue
+      }
+      var r = isEnd ? value : nextIsIndex ? new Array(nextIdx + 1) : {}
       if (cur[key]) {
         if (isEnd) {
           cur[key][idx] = value

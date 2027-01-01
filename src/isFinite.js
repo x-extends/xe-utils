@@ -1,6 +1,6 @@
 var isNumber = require('./isNumber')
 
-function isNumberFinite (obj) {
+function isNumberFinite(obj) {
   return isNumber(obj) && isFinite(obj)
 }
 

@@ -6,7 +6,7 @@ var isNull = require('./isNull')
  * @param {String} name 属性名
  * @param {Object} defs 空值
  */
-function property (name, defs) {
+function property(name, defs) {
   return function (obj) {
     return isNull(obj) ? defs : obj[name]
   }

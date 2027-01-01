@@ -8,7 +8,7 @@ var helperDefaultCompare = require('./helperDefaultCompare')
  * @param {Object} obj2 值2
  * @return {Boolean}
  */
-function isEqual (obj1, obj2) {
+function isEqual(obj1, obj2) {
   return helperEqualCompare(obj1, obj2, helperDefaultCompare)
 }
 

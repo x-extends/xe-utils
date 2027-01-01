@@ -4,12 +4,12 @@
  * @param targetLength 结果长度
  * @param padString 补全字符
  */
-export declare function padStart(str: string, targetLength: number, padString?: string): string;
-export declare function padStart(str: any, targetLength: number, padString?: any): string;
+export declare function padStart(str: string, targetLength: number, padString?: string): string
+export declare function padStart(str: any, targetLength: number, padString?: any): string
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    padStart: typeof padStart;
+    padStart: typeof padStart
   }
 }
 

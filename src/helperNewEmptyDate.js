@@ -1,4 +1,4 @@
-function helperNewEmptyDate () {
+function helperNewEmptyDate() {
   return new Date()
 }
 

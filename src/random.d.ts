@@ -3,11 +3,11 @@
  * @param min 最小值
  * @param max 最大值
  */
-export declare function random(min: number, max: number): number;
+export declare function random(min: number, max: number): number
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    random: typeof random;
+    random: typeof random
   }
 }
 

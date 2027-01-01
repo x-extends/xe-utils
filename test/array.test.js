@@ -78,6 +78,12 @@ describe('Array functions', () => {
     expect(
       XEUtils.uniq([null, null, undefined, undefined])
     ).toEqual([null, undefined])
+    // 原型链属性名、__proto__ 及对象作为去重键
+    expect(XEUtils.uniq([{ t: 'toString' }, { t: 'toString' }], 't')).toEqual([{ t: 'toString' }])
+    expect(XEUtils.uniq([{ t: '__proto__' }, { t: '__proto__' }], 't')).toEqual([{ t: '__proto__' }])
+    const uniqObjKeys = [{ t: { a: 1 } }, { t: { a: 2 } }]
+    expect(XEUtils.uniq(uniqObjKeys, 't')).toEqual(uniqObjKeys)
+    expect(XEUtils.uniq([{ t: NaN }, { t: NaN }, { t: 1 }], 't').length).toEqual(2)
   })
 
   test('union()', () => {

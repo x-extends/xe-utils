@@ -2,14 +2,14 @@ var isArray = require('./isArray')
 var values = require('./values')
 
 /**
-  * 从右至左遍历，匹配最近的一条数据
-  *
-  * @param {Object} obj 对象/数组
-  * @param {Function} iterate(item, index, obj) 回调
-  * @param {Object} context 上下文
-  * @return {Object}
-  */
-function findLast (obj, iterate, context) {
+ * 从右至左遍历，匹配最近的一条数据
+ *
+ * @param {Object} obj 对象/数组
+ * @param {Function} iterate(item, index, obj) 回调
+ * @param {Object} context 上下文
+ * @return {Object}
+ */
+function findLast(obj, iterate, context) {
   if (obj) {
     if (!isArray(obj)) {
       obj = values(obj)

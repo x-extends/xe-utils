@@ -3,8 +3,8 @@
  * @param list 数组
  * @param val 值
  */
-export declare function arrayLastIndexOf<T>(list: ArrayLike<T> | undefined, val: any): number;
-export declare function arrayLastIndexOf(list: any[], val: any): number;
+export declare function arrayLastIndexOf<T>(list: ArrayLike<T> | undefined, val: any): number
+export declare function arrayLastIndexOf(list: any[], val: any): number
 
 declare module './ctor' {
   interface XEUtilsMethods {
@@ -13,7 +13,7 @@ declare module './ctor' {
      * @param list 数组
      * @param val 值
      */
-    arrayLastIndexOf: typeof arrayLastIndexOf;
+    arrayLastIndexOf: typeof arrayLastIndexOf
   }
 }
 

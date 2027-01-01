@@ -1,6 +1,6 @@
 # xe-utils API 文档
 
-`xe-utils` 是一个 JavaScript 工具类库，提供了丰富的函数用于处理数据类型、对象、数组、日期、数字、字符串、URL 以及浏览器操作等，支持按需加载，性能优异。
+`xe-utils` 是一个 JavaScript 全能工具类库，提供了丰富的函数用于处理数据类型、对象、数组、日期、数字、字符串、URL 以及浏览器操作等，支持按需加载，性能优异。
 
 ---
 
@@ -24,6 +24,7 @@ XEUtils.isArray([1, 2, 3]) // true
 XEUtils.toDateString(new Date(), 'yyyy-MM-dd HH:mm:ss')
 
 // 深拷贝对象
+const originalObj = { a: 1, b: { c: 2 } }
 const copy = XEUtils.clone(originalObj, true)
 ```
 
@@ -161,7 +162,7 @@ XEUtils.isPlainObject({}) // true
 ```javascript
 XEUtils.isDate('2017-12-20') // false
 XEUtils.isDate(1514096716800) // false
-XEUtils.isDate(new Date('abc')) // Invalid Date => true
+XEUtils.isDate(new Date('abc')) // true
 XEUtils.isDate(new Date()) // true
 ```
 
@@ -171,7 +172,7 @@ XEUtils.isDate(new Date()) // true
 ```javascript
 XEUtils.isValidDate('2017-12-20') // false
 XEUtils.isValidDate(1514096716800) // false
-XEUtils.isValidDate(new Date('abc')) // Invalid Date => false
+XEUtils.isValidDate(new Date('abc')) // false
 XEUtils.isValidDate(new Date()) // true
 ```
 
@@ -351,10 +352,10 @@ XEUtils.isEqualWith([1], [1], (v1, v2) => false) // false
 
 ```javascript
 XEUtils.isDateSame('2018-12-01', '2018-12-01') // true
-XEUtils.isDateSame(new Date(), '2018-12-01', 'yyyy') // 判断是否同一年 true
-XEUtils.isDateSame(new Date(), XEUtils.toStringDate('12/30/2018', 'MM/dd/yyyy'), 'MM') // 判断是否同一月 true
-XEUtils.isDateSame(new Date(), new Date(), 'dd') // 判断是否同一日 true
-XEUtils.isDateSame(new Date(), new Date(), 'yyyyMMdd') // 判断是否同年同月同日 true
+XEUtils.isDateSame('2018-12-01', '2018-12-30', 'yyyy') // 判断是否同一年 true
+XEUtils.isDateSame('2018-12-01', '2018-12-30', 'MM') // 判断是否同一月 true
+XEUtils.isDateSame('2018-12-01', '2018-12-30', 'dd') // 判断是否同一日 false
+XEUtils.isDateSame('2018-12-01', '2018-12-01', 'yyyyMMdd') // 判断是否同年同月同日 true
 ```
 
 #### `getType(obj)`
@@ -373,11 +374,11 @@ XEUtils.getType(function(){}) // 'function'
 ```
 
 #### `uniqueId(prefix)`
-获取一个全局唯一标识。
+获取一个全局唯一标识，返回字符串。
 
 ```javascript
-XEUtils.uniqueId() // 1
-XEUtils.uniqueId() // 2
+XEUtils.uniqueId() // '1'
+XEUtils.uniqueId() // '2'
 XEUtils.uniqueId('prefix_') // 'prefix_3'
 ```
 
@@ -462,6 +463,30 @@ XEUtils.lastEach([11, 22, 33], (item, key) => {
 })
 ```
 
+#### `forOf(obj, iterate[, context])`
+已废弃，建议使用 `some` 或 `every` 替代；遍历数组或对象的自有可枚举属性，当回调返回 `false` 时停止遍历。
+
+```javascript
+const res = []
+XEUtils.forOf([11, 22, 33], item => {
+  res.push(item)
+  return item !== 22
+})
+// res = [11, 22]
+```
+
+#### `lastForOf(obj, iterate[, context])`
+已废弃；从右至左遍历数组或对象的自有可枚举属性，当回调返回 `false` 时停止遍历。
+
+```javascript
+const res = []
+XEUtils.lastForOf([11, 22, 33], item => {
+  res.push(item)
+  return item !== 22
+})
+// res = [33, 22]
+```
+
 #### `range(start, stop, step)`
 序号列表生成函数。
 
@@ -509,13 +534,14 @@ XEUtils.get({a: {b: 11, c: 22, d: [33, 44]}}, ['a', 'c']) // 22
 ```
 
 #### `set(obj, property, value)`
-设置对象属性上的值。如果属性不存在则创建它。
+设置对象属性上的值。如果属性不存在则创建它；路径中的 `__proto__`、`constructor`、`prototype` 段会被跳过，不会污染全局原型。
 
 ```javascript
 XEUtils.set({}, 'a.d[0]', 33) // {a: {d: [33]}}
 XEUtils.set({a: {}}, 'a.d[0].f.h', 44) // {a: {d: [{f: {h: 44}}]}}
 XEUtils.set({}, ['a', 'c'], 22) // {a: {c: 22}}
 XEUtils.set({}, ['a', 'd[0]', 'f', 'h'], 44) // {a: {d: [{f: {h: 44}}]}}
+XEUtils.set({}, '__proto__[0]', 1) // {}（危险段被跳过，不污染全局原型）
 ```
 
 #### `clear(obj[, defs, assigns])`
@@ -541,7 +567,7 @@ const obj2 = XEUtils.assign(obj1, {a: 11}, {c: 33})
 // {a: 11, b: {b1: 11}, c: 33}
 
 const obj3 = {a: 0, b: {b1: 11}}
-const obj4 = XEUtils.assign(obj1, {a: 11, b: {b2: 22}})
+const obj4 = XEUtils.assign(obj3, {a: 11, b: {b2: 22}})
 // {a: 11, b: {b2: 22}}
 ```
 
@@ -554,7 +580,7 @@ const obj2 = XEUtils.merge(obj1, [{c: 33}, {d: 44}])
 // [{a: 11, c: 33}, {b: 22, d: 44}]
 
 const obj3 = {a: 0, b: {b1: 11}, c: {c1: {d: 44}}}
-const obj4 = XEUtils.merge(obj1, {a: 11, b: {b2: 22}, c: {f1: 55}})
+const obj4 = XEUtils.merge(obj3, {a: 11, b: {b2: 22}, c: {f1: 55}})
 // {a: 11, b: {b1: 11, b2: 22}, c: {c1: {d: 44}, f1: 55}}
 ```
 
@@ -591,6 +617,42 @@ XEUtils.objectEach([11, 22, 33], (item, key) => {
 })
 ```
 
+#### `mapEach(obj, iterate[, context])`
+遍历 `Map`（或具有 `forEach` 的集合），回调参数为 `(value, key, map)`，返回原集合。
+
+```javascript
+const res = []
+XEUtils.mapEach(new Map([['a', 1], ['b', 2]]), (val, key) => res.push(key + ':' + val))
+// res = ['a:1', 'b:2']
+```
+
+#### `lastMapEach(obj, iterate[, context])`
+从最后开始遍历 `Map`，回调参数为 `(value, key, map)`。
+
+```javascript
+const res = []
+XEUtils.lastMapEach(new Map([['a', 1], ['b', 2]]), (val, key) => res.push(key + ':' + val))
+// res = ['b:2', 'a:1']
+```
+
+#### `setEach(obj, iterate[, context])`
+遍历 `Set`（或具有 `forEach` 的集合），回调参数为 `(value, value, set)`，返回原集合。
+
+```javascript
+const res = []
+XEUtils.setEach(new Set([1, 2]), val => res.push(val))
+// res = [1, 2]
+```
+
+#### `lastSetEach(obj, iterate[, context])`
+从最后开始遍历 `Set`，回调参数为 `(value, value, set)`。
+
+```javascript
+const res = []
+XEUtils.lastSetEach(new Set([1, 2]), val => res.push(val))
+// res = [2, 1]
+```
+
 #### `lastObjectEach(obj, iterate[, context])`
 从最后开始迭代的对象迭代器。
 
@@ -601,16 +663,16 @@ XEUtils.lastObjectEach([11, 22, 33], (item, key) => {
 ```
 
 #### `objectMap(obj, iterate[, context])`
-指定方法后的返回值组成的新对象。
+根据回调的返回值组成新对象。
 
 ```javascript
 XEUtils.objectMap({a: {type: 'a'}, b: {type: 'b'}}, item => item.type) // {a: "a", b: "b"}
 ```
 
-#### `pick(obj, array)`
+#### `pick(obj, ...keys)` / `pick(obj, iterate)`
 根据 `keys` 过滤指定的属性值，或者接收一个判断函数，返回一个新的对象。
 
-指定 `keys` 时，返回对象的属性顺序与 `array` 的顺序一致；接收判断函数时保持源对象的属性顺序。
+指定 `keys` 时，返回对象的属性顺序与传入的 `keys` 顺序一致；接收判断函数时保持源对象的属性顺序，回调的 `this` 由调用时的上下文决定。
 
 ```javascript
 XEUtils.pick({name: 'test11', age: 25, height: 176}, 'name', 'height') // {name: 'test11', height: 176}
@@ -619,7 +681,7 @@ XEUtils.pick({name: 'test11', age: 25, height: 176}, ['name', 'age']) // {name: 
 XEUtils.pick({name: 'test11', age: 25, height: 176}, val => XEUtils.isNumber(val)) // {age: 25, height: 176}
 ```
 
-#### `omit(obj, array)`
+#### `omit(obj, ...keys)` / `omit(obj, iterate)`
 根据 `keys` 排除指定的属性值，或者接收一个判断函数，返回一个新的对象。
 
 ```javascript
@@ -672,8 +734,8 @@ rest(222) // 'test = 222'
 rest(333) // 'test = 222'
 ```
 
-#### `after(count, callback, context)`
-创建一个函数，调用次数超过 `count` 次之后执行回调并将所有结果记住后返回。
+#### `after(count, callback[, context])`
+创建一个函数，当调用次数达到 `count` 次（含第 `count` 次）时执行回调；此前 `count - 1` 次调用的第一个参数会被收集，作为回调的第一个参数传入，其余参数紧随其后。
 
 ```javascript
 function getJSON (url, callback) {
@@ -691,8 +753,8 @@ getJSON('/api/list2', finish)
 getJSON('/api/list3', finish)
 ```
 
-#### `before(count, callback, context)`
-创建一个函数，调用次数不超过 `count` 次之前执行回调并将所有结果记住后返回。
+#### `before(count, callback[, context])`
+创建一个函数，前 `count - 1` 次调用时执行回调；已收集的各次调用的第一个参数会作为回调的第一个参数传入，其余参数紧随其后，达到 `count` 次后不再执行。
 
 ```javascript
 document.querySelector('.btn').addEventListener('click', XEUtils.before(4, function (rests) {
@@ -701,11 +763,11 @@ document.querySelector('.btn').addEventListener('click', XEUtils.before(4, funct
 ```
 
 #### `throttle(callback, wait[, options])`
-节流函数；当被调用 `wait` 毫秒后才会执行，如果在这时间内又被调用则至少每隔 `wait` 毫秒调用一次该函数。
+节流函数；默认在首次调用时立即执行（`leading: true`），之后 `wait` 毫秒内的重复调用不会立即执行，并在窗口结束时按需执行最后一次调用（`trailing: true`）。可通过 `options` 设置 `{ leading, trailing }`。
 
 ```javascript
-function scrollEvent (evnt) {
-  console.log('至少每隔wait秒毫秒之内只会调用一次')
+function scrollEvent (event) {
+  console.log('至少每隔 wait 毫秒只会执行一次')
 }
 
 // 在计时结束之前执行
@@ -726,12 +788,12 @@ let func = XEUtils.throttle(function (msg) {
 }, 300)
 func('执行一次')
 func.cancel()
-// 取消后再次调用会立即执行（因为内部没有待触发的计时器）
+// 取消待触发的定时器；取消后再次调用会按 leading 规则立即执行
 func('取消后再次调用会马上执行')
 ```
 
 #### `debounce(callback, wait[, options])`
-函数去抖；当被调用 `wait` 毫秒后才会执行，如果在这时间内又被调用则将重新计算执行时间。
+函数去抖；默认在最后一次调用 `wait` 毫秒后执行（`leading: false, trailing: true`），如果在这段时间内再次被调用则重新计时。`options` 可传 `{ leading, trailing }`；传布尔值 `true` 等价于 `{ leading: true, trailing: false }`。
 
 ```javascript
 function resizeEvent (evnt) {
@@ -797,7 +859,7 @@ method(11, 22, 33, 44)
 ```
 
 #### `indexOf(obj, val)`
-返回对象第一个索引值。
+从左至右查找，返回第一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.indexOf([11, 22, 33, 22], 55) // -1
@@ -805,7 +867,7 @@ XEUtils.indexOf([11, 22, 33, 22], 22) // 1
 ```
 
 #### `arrayIndexOf(obj, val)`
-返回数组第一个索引值。
+从左至右查找，返回数组中第一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.arrayIndexOf([11, 22, 33, 22], 55) // -1
@@ -813,7 +875,7 @@ XEUtils.arrayIndexOf([11, 22, 33, 22], 22) // 1
 ```
 
 #### `findIndexOf(obj, iterate[, context])`
-返回对象第一个索引值（回调匹配）。
+从左至右按回调匹配，返回第一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.findIndexOf([11, 22, 33, 22], item => item === 55) // -1
@@ -821,7 +883,7 @@ XEUtils.findIndexOf([11, 22, 33, 22], item => item === 22) // 1
 ```
 
 #### `lastIndexOf(obj, val)`
-从最后开始的索引值，返回对象第一个索引值。
+从右至左查找，返回最后一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.lastIndexOf([11, 22, 33, 22], 55) // -1
@@ -829,7 +891,7 @@ XEUtils.lastIndexOf([11, 22, 33, 22], 22) // 3
 ```
 
 #### `arrayLastIndexOf(obj, val)`
-从最后开始的索引值，返回数组第一个索引值。
+从右至左查找，返回数组中最后一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.arrayLastIndexOf([11, 22, 33, 22], 55) // -1
@@ -837,7 +899,7 @@ XEUtils.arrayLastIndexOf([11, 22, 33, 22], 22) // 3
 ```
 
 #### `findLastIndexOf(obj, iterate[, context])`
-从最后开始的索引值，返回对象第一个索引值（回调匹配）。
+从右至左按回调匹配，返回最后一个匹配项的索引值，未找到返回 `-1`。
 
 ```javascript
 XEUtils.findLastIndexOf([11, 22, 33, 22], item => item === 55) // -1
@@ -916,18 +978,26 @@ XEUtils.orderBy([
 // [{"name":"d","age":27},{"name":"x","age":26},{"name":"x","age":26},{"name":"z","age":26}]
 ```
 
+#### `sortBy(arr, fieldConfs[, context])`
+`orderBy` 的别名，用法与 `orderBy` 完全一致。
+
+```javascript
+XEUtils.sortBy([{ age: 27 }, { age: 26 }], 'age')
+// [{ age: 26 }, { age: 27 }]
+```
+
 #### `shuffle(array)`
 将一个数组随机打乱，返回一个新的数组。
 
 ```javascript
-XEUtils.shuffle([11, 22, 33, 44, 55]) // [22, 33, 55, 11, 44]
+XEUtils.shuffle([11, 22, 33, 44, 55]) // 如 [22, 33, 55, 11, 44]（每次结果随机）
 ```
 
 #### `sample(array, number)`
-从一个数组中随机返回几个元素。
+从一个数组中随机返回指定数量的元素。
 
 ```javascript
-XEUtils.sample([11, 22, 33, 44, 55], 3) // [22, 33, 55]
+XEUtils.sample([11, 22, 33, 44, 55], 3) // 如 [22, 33, 55]（每次结果随机）
 ```
 
 #### `some(obj, iterate[, context])`
@@ -955,7 +1025,7 @@ XEUtils.filter([{value: 11}, {value: 22}], item => item.value > 11) // [{value: 
 查找匹配第一条数据。
 
 ```javascript
-XEUtils.find([{value: 11}, {value: 22}], item => item.value === 55) // null
+XEUtils.find([{value: 11}, {value: 22}], item => item.value === 55) // undefined
 ```
 
 #### `findLast(obj, iterate[, context])`
@@ -975,7 +1045,7 @@ XEUtils.findKey({aa: 11, bb: 22, cc: 33}, item => item === 22) // 'bb'
 ```
 
 #### `map(obj, iterate[, context])`
-指定方法后的返回值组成的新数组。
+根据回调的返回值组成新数组。
 
 ```javascript
 XEUtils.map([{value: 11}, {value: 22}], item => item.value) // [11, 22]
@@ -1051,8 +1121,8 @@ XEUtils.zipObject(['aa', 'bb', 'cc'], [11, 22, 33])
 // { aa: 11, bb: 22, cc: 33 }
 ```
 
-#### `uniq(array, [callback, context])`
-数组去重。
+#### `uniq(array[, iterate, context])`
+数组去重，`iterate` 可为字段名或回调，`context` 指定回调的 `this`。
 
 ```javascript
 XEUtils.uniq([11, 22, 33, 33, 22, 55])
@@ -1085,7 +1155,7 @@ XEUtils.flatten([[1, 2, 3], [4, 5, 6], [7, 8]])
 ```
 
 #### `chunk(array, size)`
-将一个数组分割成大小的组。如果数组不能被平均分配，那么最后一块将是剩下的元素。
+将数组按指定大小分割成多个小数组。如果数组不能被平均分配，那么最后一块将是剩下的元素。
 
 ```javascript
 XEUtils.chunk(['a', 'b', 'c', 'd'], 2) // [['a', 'b'], ['c', 'd']]
@@ -1144,7 +1214,7 @@ XEUtils.countBy([{type: 'a'}, {type: 'a'}, {type: 'b'}], 'type') // {a: 2, b: 1}
 
 | 属性 | 描述 | 默认值 |
 |------|------|--------|
-| strict | 是否严格模式，会去掉父子关联不存在数据，当子节点为空时将没有 children 字段名 | false |
+| strict | 是否严格模式，会忽略父子关联不存在的冗余数据；未指定 `data` 时子节点为空将没有 `children` 字段名 | false |
 | key | 主键字段名 | id |
 | parentKey | 关联父主键字段名 | parentId |
 | children | 自定义转换成树层级后的子节点字段名 | children |
@@ -1261,16 +1331,16 @@ XEUtils.toArrayTree(list3, {data: 'data'})
 /*
 [
   {
-    "data":{"id":1,"xx1":"111","xx1":"222"},
+    "data":{"id":1,"xx1":"111","xx2":"222"},
     "id":1,
     "children":[
       {
-        "data":{"id":2,"parentId":1,"xx1":"222","xx1":"333"},
+        "data":{"id":2,"parentId":1,"xx1":"222","xx2":"333"},
         "id":2,
         "parentId":1,
         "children":[
           {
-            "data":{"id":4,"parentId":2,"xx1":"444","xx1":"555"},
+            "data":{"id":4,"parentId":2,"xx1":"444","xx2":"555"},
             "id":4,
             "parentId":2,
             "children":[]
@@ -1280,12 +1350,12 @@ XEUtils.toArrayTree(list3, {data: 'data'})
     ]
   },
   {
-    "data":{"id":3,"xx1":"333","xx1":"444"},
+    "data":{"id":3,"xx1":"333","xx2":"444"},
     "id":3,
     "children":[]
   },
   {
-    "data":{"id":5,"parentId":22,"xx1":"555","xx1":"666"},
+    "data":{"id":5,"parentId":22,"xx1":"555","xx2":"666"},
     "id":5,
     "parentId":22,
     "children":[]
@@ -1293,7 +1363,7 @@ XEUtils.toArrayTree(list3, {data: 'data'})
 ]
 */
 
-// 如果设置为严格模式，（非父子关联及冗余)的数据会被忽略
+// 如果设置为严格模式，父子关联不存在的冗余数据会被忽略
 let list4 = [
   {id: 1, xx1: '111', xx2: '222'},
   {id: 2, parentId: 1, xx1: '222', xx2: '333'},
@@ -1305,16 +1375,16 @@ XEUtils.toArrayTree(list4, {strict: true, parentKey: 'parentId', key: 'id', chil
 /*
 [
   {
-    "data":{"id":1,"xx1":"111","xx1":"222"},
+    "data":{"id":1,"xx1":"111","xx2":"222"},
     "id":1,
     "children":[
       {
-        "data":{"id":2,"parentId":1,"xx1":"222","xx1":"333"},
+        "data":{"id":2,"parentId":1,"xx1":"222","xx2":"333"},
         "id":2,
         "parentId":1,
         "children":[
           {
-            "data":{"id":4,"parentId":2,"xx1":"444","xx1":"555"},
+            "data":{"id":4,"parentId":2,"xx1":"444","xx2":"555"},
             "id":4,
             "parentId":2,
             "children":[]
@@ -1324,7 +1394,7 @@ XEUtils.toArrayTree(list4, {strict: true, parentKey: 'parentId', key: 'id', chil
     ]
   },
   {
-    "data":{"id":3,"xx1":"333","xx1":"444"},
+    "data":{"id":3,"xx1":"333","xx2":"444"},
     "id":3,
     "children":[]
   }
@@ -1343,7 +1413,8 @@ XEUtils.toArrayTree(list4, {strict: true, parentKey: 'parentId', key: 'id', chil
 | key | 自定义转换后数组的主键字段名 | id |
 | parentKey | 自定义转换后数组的关联父主键字段名 | parentId |
 | data | 将每一行的数据对象展开到当前行中 |  |
-| clear | 引用删除，同时移除对应的 children 字段名 | false |
+| updated | 是否更新每一行的 `parentId`（根节点置为 `null`） | true |
+| clear | 引用删除，同时移除对应的 `children` 字段名 | false |
 
 ```javascript
 let list1 = [
@@ -1379,25 +1450,25 @@ let list1 = [
 XEUtils.toTreeArray(list1)
 /*
 [
-  {id: 1, xx1: '111', xx2: '222'},
-  {id: 2, parentId: 1, xx1: '222', xx2: '333'},
-  {id: 4, parentId: 2, xx1: '444', xx2: '555'}
-  {id: 3, xx1: '333', xx2: '444'}
+  {"id":1,"xx1":"111","xx2":"222","children":[{"id":2,"parentId":1,"xx1":"222","xx2":"333","children":[{"id":4,"parentId":2,"xx1":"444","xx2":"555","children":[]}]}],"parentId":null},
+  {"id":2,"parentId":1,"xx1":"222","xx2":"333","children":[{"id":4,"parentId":2,"xx1":"444","xx2":"555","children":[]}]},
+  {"id":4,"parentId":2,"xx1":"444","xx2":"555","children":[]},
+  {"id":3,"xx1":"333","xx2":"444","children":[],"parentId":null}
 ]
 */
 
 let list2 = [
   {
-    "data":{"id":1,"xx1":"111",xx2:'222'},
+    "data":{"id":1,"xx1":"111","xx2":"222"},
     "id":1,
     "children":[
       {
-        "data":{"id":2,"parentId":1,"xx1":"222",xx2:'333'},
+        "data":{"id":2,"parentId":1,"xx1":"222","xx2":"333"},
         "id":2,
         "parentId":1,
         "children":[
           {
-            "data":{"id":4,"parentId":2,"xx1":"444",xx2:'555'},
+            "data":{"id":4,"parentId":2,"xx1":"444","xx2":"555"},
             "id":4,
             "parentId":2,
             "children":[]
@@ -1407,12 +1478,12 @@ let list2 = [
     ]
   },
   {
-    "data":{"id":3,"xx1":"333",xx2:'444'},
+    "data":{"id":3,"xx1":"333","xx2":"444"},
     "id":3,
     "children":[]
   },
   {
-    "data":{"id":5,"parentId":22,"xx1":"555",xx2:'666'},
+    "data":{"id":5,"parentId":22,"xx1":"555","xx2":"666"},
     "id":5,
     "parentId":22,
     "children":[]
@@ -1421,13 +1492,27 @@ let list2 = [
 XEUtils.toTreeArray(list2, {data: 'data'})
 /*
 [
-  {id: 1, xx1: '111', xx2: '222' },
-  {id: 2, parentId: 1, xx1: '222', xx2: '333'},
-  {id: 4, parentId: 2, xx1: '444', xx2: '555'},
-  {id: 3, xx1: '333', xx2: '444'},
-  {id: 5, parentId: 22, xx1: '555', xx2: '666'}
+  {"id":1,"xx1":"111","xx2":"222","parentId":null},
+  {"id":2,"parentId":1,"xx1":"222","xx2":"333"},
+  {"id":4,"parentId":2,"xx1":"444","xx2":"555"},
+  {"id":3,"xx1":"333","xx2":"444","parentId":null},
+  {"id":5,"parentId":null,"xx1":"555","xx2":"666"}
 ]
 */
+```
+
+#### `filterTree(obj, iterate[, options, context])`
+从树结构中过滤出回调匹配的所有节点，返回扁平数组。
+
+**参数：**
+
+| 属性 | 描述 | 默认值 |
+|------|------|--------|
+| children | 子节点属性 | children |
+
+```javascript
+XEUtils.filterTree([{ id: 1, children: [{ id: 2 }] }, { id: 3 }], item => item.id > 1)
+// [{ id: 2 }, { id: 3 }]
 ```
 
 #### `findTree(obj, iterate[, options, context])`
@@ -1525,7 +1610,7 @@ XEUtils.eachTree(tree2, item => {
 ```
 
 #### `mapTree(obj, iterate[, options, context])`
-从树结构中指定方法后的返回值组成的新数组。
+遍历树结构，根据回调的返回值组成新数组。
 
 **参数：**
 
@@ -1652,7 +1737,7 @@ XEUtils.mapTree(tree3, item => {
 | isEvery | 是否匹配每一项 | false |
 | children | 子节点属性 | children |
 | mapChildren | 将子节点映射到指定的属性 |  |
-| original | 是否源对象地址引用（如果为true，则创建新的对象） | false |
+| original | 是否直接复用源对象引用；为 `false` 时创建新对象 | false |
 
 ```javascript
 var tree1 = [
@@ -1684,10 +1769,10 @@ XEUtils.searchTree(tree1, item => item.id === 3)
 //       {
 //         id: 30,
 //         children: [
-//           { id: 3001 }
+//           { id: 3001, children: [] }
 //         ]
 //       },
-//       { id: 31 }
+//       { id: 31, children: [] }
 //     ]
 //   }
 // ]
@@ -1721,7 +1806,7 @@ XEUtils.searchTree(tree2, item => item.id === 30, { children: 'childs' })
 //       {
 //         id: 30,
 //         childs: [
-//           { id: 3001 }
+//           { id: 3001, children: [] }
 //         ]
 //       }
 //     ]
@@ -1761,12 +1846,15 @@ XEUtils.searchTree(tree3, item => item.id === 30, { children: 'childs', mapChild
 //         ]
 //       },
 //       { id: 31 }
-//     ]
+//     ],
 //     list: [
 //       {
 //         id: 30,
-//         list: [
+//         childs: [
 //           { id: 3001 }
+//         ],
+//         list: [
+//           { id: 3001, list: [] }
 //         ]
 //       }
 //     ]
@@ -1778,20 +1866,22 @@ XEUtils.searchTree(tree3, item => item.id === 30, { children: 'childs', mapChild
 
 ### Date
 
+> 以下涉及时区的日期示例均以 GMT+0800（中国标准时间）为例；在不同时区运行时，结果会相应偏移。
+
 #### `now()`
-返回当前时间戳。
+返回当前时间戳，与 `Date.now()` 一致（返回值随运行时刻变化）。
 
 ```javascript
-XEUtils.now() // Date.now() 获取当前时间戳 1514096716800
+XEUtils.now() // 当前时间戳，例如 1514096716800
 ```
 
 #### `timestamp(date[, format])`
-将日期转为时间戳。
+将日期转为时间戳；不传参数时返回当前时间戳。
 
 ```javascript
-XEUtils.timestamp() // XEUtils.now() = Date.now() 获取当前时间戳 1514096716800
-XEUtils.timestamp(new Date()) // 1514096716800
-XEUtils.timestamp('2018-12-01') // 1543593600000
+XEUtils.timestamp() // 当前时间戳，与 XEUtils.now() 一致
+XEUtils.timestamp(new Date()) // 当前时间戳
+XEUtils.timestamp('2018-12-01') // 1543593600000（按本地时区解析，随时区变化）
 XEUtils.timestamp('2017/12/20 10:10:30.459', 'yyyy/MM/dd HH:mm:ss.SSS') // 1513735830459
 ```
 
@@ -1811,17 +1901,19 @@ XEUtils.timestamp('2017/12/20 10:10:30.459', 'yyyy/MM/dd HH:mm:ss.SSS') // 15137
 | SSS | 毫秒 |
 | Z | 时区 |
 
+以下日期示例均以 GMT+0800（中国标准时间）为例，其他时区结果会有差异。
+
 ```javascript
 XEUtils.toStringDate('12/20/2017')
-// 如果解析错误则返回 new Date('Invalid Date')
+// Invalid Date（未指定 format 时无法解析该格式，需传入 'MM/dd/yyyy'）
 XEUtils.toStringDate('2017-12-20')
-// new Date(2017, 11, 20)
+// Wed Dec 20 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017-12-20 10:10:30')
-// new Date(2017, 11, 20, 10, 10, 30)
+// Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017-12-20 10:10:30.568')
-// new Date(2017, 11, 20, 10, 10, 30, 568)
+// Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017-12-20 10:10:30.2514766')
-// new Date(2017, 11, 20, 10, 10, 30, 251)
+// Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017-12-20T10:10:30.738+0800')
 // Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017-12-20T10:10:30.738+01:00')
@@ -1833,7 +1925,7 @@ XEUtils.toStringDate('12/20/2017', 'MM/dd/yyyy')
 XEUtils.toStringDate('20171220101030', 'yyyyMMddHHmmss')
 // Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('2017/12/20 10:10:30', 'yyyy/MM/dd HH:mm:ss')
-// Wed Dec 20 2017 10:10:00 GMT+0800 (中国标准时间)
+// Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.toStringDate('12/20/2017 10:10:30.100', 'MM/dd/yyyy HH:mm:ss.SSS')
 // Wed Dec 20 2017 10:10:30 GMT+0800 (中国标准时间)
 ```
@@ -1866,49 +1958,59 @@ XEUtils.toStringDate('12/20/2017 10:10:30.100', 'MM/dd/yyyy HH:mm:ss.SSS')
 | D | 年份的第几天 | 1~366 |
 | DDD | 年份的第几天（补零） | 001~366 |
 | e | 星期几（0~6） | 0~6 |
-| E | 星期几（1~7） | 1~7 |
+| E | 星期几（0~6，与 `e` 相同） | 0~6 |
 | q | 季度 | 1~4 |
-| W | 年的第几周 | 1~53 |
-| WW | 年的第几周（补零） | |
+| W | 年的第几周（受 `options.firstDay` 影响） | 1~53 |
+| WW | 年的第几周（补零） | 01~53 |
 | Z | 时区值 | [+-]HH:mm |
 | ZZ | 时区值 | [+-]HHmm |
+
+`[ ]` 可用于包裹字面量文本，避免其中的字母被识别为格式符；`options` 支持 `firstDay`（周起始天）与 `formats`（自定义格式符）。
 
 ```javascript
 XEUtils.toDateString(1483250730000)
 // '2017-01-01 14:05:30'
-XEUtils.toDateString(new Date())
+XEUtils.toDateString('2017-01-01 14:05:30.099')
 // '2017-01-01 14:05:30'
 XEUtils.toDateString('2017-01-01 10:05:30', 'MM/dd/yyyy')
 // '01/01/2017'
 XEUtils.toDateString('2017-01-01 10:05:30', 'M/d/yyyy')
 // '1/1/2017'
-XEUtils.toDateString(new Date(), 'yyyyMMddHHmmssSSS')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyyMMddHHmmssSSS')
 // '20170101140530099'
-XEUtils.toDateString(new Date(), 'yyyy-MM-dd HH:mm:ss.SSS')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy-MM-dd HH:mm:ss.SSS')
 // '2017-01-01 14:05:30.099'
-XEUtils.toDateString(new Date(), 'yyyy-MM-dd hh:mm:ss.SSS GMTZ')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy-MM-dd hh:mm:ss.SSS [GMT]Z')
 // '2017-01-01 02:05:30.099 GMT+08:00'
-XEUtils.toDateString(new Date(), 'yyyy-MM-dd hh:mm:ss.SSS GMTZZ')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy-MM-dd hh:mm:ss.SSS [GMT]ZZ')
 // '2017-01-01 02:05:30.099 GMT+0800'
-XEUtils.toDateString(new Date(), 'yyyy-M-d h:m:s.S')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy-M-d h:m:s.S')
 // '2017-1-1 2:5:30.99'
-XEUtils.toDateString(new Date(), 'yyyy年MM月dd日 HH时mm分ss秒S毫秒,星期E 第q季度')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy年MM月dd日 HH时mm分ss秒S毫秒,星期E 第q季度')
 // '2017年01月01日 14时05分30秒99毫秒,星期0 第1季度'
-XEUtils.toDateString(new Date(), 'yy年M月d日 HH时m分s秒S毫秒,星期E 第q季度')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yy年M月d日 HH时m分s秒S毫秒,星期E 第q季度')
 // '17年1月1日 14时5分30秒99毫秒,星期0 第1季度'
-XEUtils.toDateString(new Date(), 'yyyy年MM月dd日 hh时mm分ss秒SSS毫秒 ZZ 星期E e 第q季 今年第D天 a A')
-// '2017年01月01日 02时05分30秒099毫秒 +0800 星期0 -1 第1季 今年第1天 pm PM'
-XEUtils.toDateString(new Date(), '[yyyy-MM] yyyy-MM-dd')
+XEUtils.toDateString('2017-01-01 14:05:30.099', 'yyyy年MM月dd日 hh时mm分ss秒SSS毫秒 ZZ 星期E e 第q季 今年第D天 a A')
+// '2017年01月01日 02时05分30秒099毫秒 +0800 星期0 0 第1季 今年第1天 pm PM'
+XEUtils.toDateString('2017-01-01 14:05:30.099', '[yyyy-MM] yyyy-MM-dd')
 // 'yyyy-MM 2017-01-01'
+```
+
+#### `getWhatQuarter(date[, offset, day])`
+返回前几季度或后几季度的日期；`day` 可指定季度首月月初(`first`)、末月末(`last`)或指定天数，默认保持原日期。
+
+```javascript
+XEUtils.getWhatQuarter('2017-12-20', 0, 'first') // Sun Oct 01 2017 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatQuarter('2017-12-20', 0, 'last') // Sun Dec 31 2017 23:59:59 GMT+0800 (中国标准时间)
+XEUtils.getWhatQuarter('2017-12-20', -1) // Thu Jul 20 2017 00:00:00 GMT+0800 (中国标准时间)
 ```
 
 #### `getWhatYear(date, offsetYear[, offsetMonth])`
 返回前几年或后几年的日期，可以指定年的最初时间(`first`)、年的最后时间(`last`)、年的月份(0~11)，默认当前。
 
 ```javascript
-XEUtils.getWhatYear(new Date(), -1) // Mon Nov 20 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatYear(1513735830000, -1) // Tue Dec 20 2016 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.getWhatYear('2017-12-20', -1) // Tue Dec 20 2016 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatYear(1513735830000, -1) // Tue Dec 20 2016 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.getWhatYear('2017-12-20', 1) // Thu Dec 20 2018 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatYear('2017-12-20', 0, 'first') // Sun Jan 01 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatYear('2017-12-20', 0, 'last') // Sun Dec 31 2017 23:59:59 GMT+0800 (中国标准时间)
@@ -1918,9 +2020,8 @@ XEUtils.getWhatYear('2017-12-20', 0, 'last') // Sun Dec 31 2017 23:59:59 GMT+080
 返回前几月或后几月的日期，可以指定月初(`first`)、月末(`last`)、天数，默认当前。
 
 ```javascript
-XEUtils.getWhatMonth(new Date(), -1) // Mon Nov 20 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatMonth(1513735830000, -1) // Mon Nov 20 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatMonth('2017-12-20', -1) // Mon Nov 20 2017 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatMonth(1513735830000, -1) // Mon Nov 20 2017 10:10:30 GMT+0800 (中国标准时间)
 XEUtils.getWhatMonth('2017-12-20', 1) // Sat Jan 20 2018 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatMonth('2017-12-20', -1, 'first') // Wed Nov 01 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatMonth('2017-12-20', 1, 'last') // Wed Jan 31 2018 23:59:59 GMT+0800 (中国标准时间)
@@ -1930,10 +2031,9 @@ XEUtils.getWhatMonth('2017-12-20', 1, 'last') // Wed Jan 31 2018 23:59:59 GMT+08
 返回前几周或后几周的日期，可以指定星期几(0~6)与周视图的起始天(0~6，默认1)，默认当前。
 
 ```javascript
-XEUtils.getWhatWeek(new Date(), -1) // Sun Dec 17 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatWeek(1513735830000, -1) // Sun Dec 17 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatWeek('2017-12-20', -1) // Sun Dec 17 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatWeek('2017-12-20', 1) // Sun Dec 31 2017 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatWeek('2017-12-20', -1) // Wed Dec 13 2017 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatWeek(1513735830000, -1) // Wed Dec 13 2017 10:10:30 GMT+0800 (中国标准时间)
+XEUtils.getWhatWeek('2017-12-20', 1) // Wed Dec 27 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatWeek('2017-12-20', -1, 5, 1) // Fri Dec 15 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatWeek('2017-12-20', 0, 0, 0) // Sun Dec 17 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatWeek('2017-12-20', 1, 0, 0) // Sun Dec 24 2017 00:00:00 GMT+0800 (中国标准时间)
@@ -1943,12 +2043,33 @@ XEUtils.getWhatWeek('2017-12-20', 1, 0, 0) // Sun Dec 24 2017 00:00:00 GMT+0800 
 返回前几天或后几天的日期，可以指定当天最初时间(`first`)、当天的最后时间(`last`)。
 
 ```javascript
-XEUtils.getWhatDay(new Date(), -1) // Tue Dec 19 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatDay(1513735830000, -1) // Tue Dec 19 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatDay('2017-12-20', -1) // Tue Dec 19 2017 00:00:00 GMT+0800 (中国标准时间)
-XEUtils.getWhatDay('2017-12-20', 1) // Tue Dec 21 2017 00:00:00 GMT+0800 (中国标准时间)
+XEUtils.getWhatDay(1513735830000, -1) // Tue Dec 19 2017 10:10:30 GMT+0800 (中国标准时间)
+XEUtils.getWhatDay('2017-12-20', 1) // Thu Dec 21 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatDay('2017-12-20', 0, 'first') // Wed Dec 20 2017 00:00:00 GMT+0800 (中国标准时间)
 XEUtils.getWhatDay('2017-12-20', 0, 'last') // Wed Dec 20 2017 23:59:59 GMT+0800 (中国标准时间)
+```
+
+#### `getWhatHours(date[, offset, mode])`
+返回前几小时或后几小时的日期；`mode` 可指定小时起点(`first`，0 分 0 秒)或小时终点(`last`，59 分 59.999 秒)，默认保持当前分秒。
+
+```javascript
+XEUtils.getWhatHours('2017-12-20 10:10:30', -2) // Wed Dec 20 2017 08:10:30 GMT+0800 (中国标准时间)
+XEUtils.getWhatHours('2017-12-20 10:10:30', 0, 'first') // Wed Dec 20 2017 10:00:00 GMT+0800 (中国标准时间)
+```
+
+#### `getWhatMinutes(date[, offset, mode])`
+返回前几分钟或后几分钟的日期；`mode` 可指定分钟起点(`first`，0 秒)或分钟终点(`last`，59.999 秒)，默认保持当前秒。
+
+```javascript
+XEUtils.getWhatMinutes('2017-12-20 10:10:30', -10) // Wed Dec 20 2017 10:00:30 GMT+0800 (中国标准时间)
+```
+
+#### `getWhatSeconds(date[, offset, mode])`
+返回前几秒或后几秒的日期；`mode` 可指定秒起点(`first`，0 毫秒)或秒终点(`last`，999 毫秒)，默认保持当前毫秒。
+
+```javascript
+XEUtils.getWhatSeconds('2017-12-20 10:10:30', -10) // Wed Dec 20 2017 10:10:20 GMT+0800 (中国标准时间)
 ```
 
 #### `getDayOfYear(date[, offsetYear])`
@@ -1962,11 +2083,19 @@ XEUtils.getDayOfYear('2019-12-20', 1) // 366
 XEUtils.getDayOfYear('2020-12-20') // 366
 ```
 
+#### `getDayOfQuarter(date[, offset])`
+返回某个季度的天数，可以指定前几个季度或后几个季度，默认当前季度。
+
+```javascript
+XEUtils.getDayOfQuarter('2017-05-20') // 91
+XEUtils.getDayOfQuarter('2017-05-20', 1) // 92
+```
+
 #### `getYearDay(date)`
 返回某个年份的第几天。
 
 ```javascript
-XEUtils.getYearDay(new Date()) // 149
+XEUtils.getYearDay('2017-05-20') // 140
 XEUtils.getYearDay('2017-01-20') // 20
 XEUtils.getYearDay('2018-05-20') // 140
 ```
@@ -1975,7 +2104,7 @@ XEUtils.getYearDay('2018-05-20') // 140
 返回某个年份的第几周。
 
 ```javascript
-XEUtils.getYearWeek(new Date()) // 22
+XEUtils.getYearWeek('2017-05-20') // 20
 XEUtils.getYearWeek('2017-01-20') // 3
 XEUtils.getYearWeek('2018-05-20') // 20
 ```
@@ -1984,9 +2113,9 @@ XEUtils.getYearWeek('2018-05-20') // 20
 返回某个月份的第几周。
 
 ```javascript
-XEUtils.getMonthWeek(new Date()) // 4
+XEUtils.getMonthWeek('2017-05-20') // 3
 XEUtils.getMonthWeek('2017-01-20') // 3
-XEUtils.getMonthWeek('2018-05-20') // 2
+XEUtils.getMonthWeek('2018-05-20') // 3
 ```
 
 #### `getDayOfMonth(date[, month])`
@@ -2001,15 +2130,15 @@ XEUtils.getDayOfMonth('2017-12-20', 1) // 31
 ```
 
 #### `getDateDiff(startDate, endDate)`
-返回两个日期之间差距，如果结束日期小于开始日期 `done` 为 `false`。
+返回两个日期之间的差距；当结束日期小于或等于开始日期（或日期无效）时，`done` 与 `status` 均为 `false`，`time` 为 `0`。年、月按固定 365 天、30 天折算。
 
 ```javascript
 XEUtils.getDateDiff('2017-11-20', '2017-12-21')
-// { done: true, time: 2678400000, yyyy: 0, MM: 1, dd: 1, HH: 0, mm: 0, ss: 0, S: 0 }
+// { done: true, status: true, time: 2678400000, yyyy: 0, MM: 1, dd: 1, HH: 0, mm: 0, ss: 0, S: 0 }
 XEUtils.getDateDiff('2017-12-20', '2017-12-21')
-// { done: true, time: 86400000, yyyy: 0, MM: 0, dd: 1, HH: 0, mm: 0, ss: 0, S: 0 }
+// { done: true, status: true, time: 86400000, yyyy: 0, MM: 0, dd: 1, HH: 0, mm: 0, ss: 0, S: 0 }
 XEUtils.getDateDiff('2018-01-01', '2017-12-21')
-// { done: false, time: 0 }
+// { done: false, status: false, time: 0 }
 let dateDiff = XEUtils.getDateDiff('2017-12-20 10:10:30', '2017-12-21 10:15:00')
 let content = `${dateDiff.mm}分${dateDiff.ss}秒`
 // '4分30秒'
@@ -2019,14 +2148,15 @@ let content = `${dateDiff.mm}分${dateDiff.ss}秒`
 
 ### Number
 
-#### `random(min, max)`
-获取一个指定范围内随机数。
+#### `random([min, max])`
+获取指定范围内的随机整数，结果落在 `[min, max]` 内；不传参数时默认为 `0 ~ 9`，只传 `min` 时 `max` 默认为 `9`。若 `min >= max` 则返回 `min`；区间内没有整数时返回 `min`。
 
 ```javascript
-XEUtils.random() // 0 ~ 9
-XEUtils.random(3, 6) // 3 ~ 6
-XEUtils.random(0, 5) // 0 ~ 5
-XEUtils.random(10, 100) // 10 ~ 100
+XEUtils.random() // 0 ~ 9 之间的整数
+XEUtils.random(3, 6) // 3 ~ 6 之间的整数
+XEUtils.random(0, 5) // 0 ~ 5 之间的整数
+XEUtils.random(10, 100) // 10 ~ 100 之间的整数
+XEUtils.random(-5, 0) // -5 ~ 0 之间的整数
 ```
 
 #### `min(array[, iterate])`
@@ -2075,9 +2205,9 @@ XEUtils.floor(123.452, 2) // 123.45
 将数值四舍五入，并格式化为字符串。
 
 ```javascript
-XEUtils.toFixed(123.455, 2) // 123.46
-XEUtils.toFixed(123.452, 2) // 123.45
-XEUtils.toFixed(123.452, 4) // 123.4520
+XEUtils.toFixed(123.455, 2) // '123.46'
+XEUtils.toFixed(123.452, 2) // '123.45'
+XEUtils.toFixed(123.452, 4) // '123.4520'
 ```
 
 #### `commafy(num[, options])`
@@ -2087,7 +2217,7 @@ XEUtils.toFixed(123.452, 4) // 123.4520
 
 | 属性 | 描述 | 类型 | 版本 |
 |------|------|------|------|
-| spaceNumber | 分割位数，默认3 | number | |
+| spaceNumber | 分隔位数，默认 3 | number | |
 | separator | 分隔符，默认 `,` | string | |
 | digits | 只对 number 类型有效，小数位数 | number | v2+ |
 | round | 只对 number 类型有效，四舍五入，默认true | boolean | v2.7+ |
@@ -2101,7 +2231,7 @@ XEUtils.commafy(1000000) // '1,000,000'
 XEUtils.commafy(1000000.5678, { digits: 2 }) // '1,000,000.57'
 // 字符串每隔4位用空格分隔
 XEUtils.commafy('6660000000000001', {spaceNumber: 4, separator: ' '}) // '6660 0000 0000 0001'
-// 字符串每隔3位用逗号分割
+// 字符串每隔5位用空格分隔
 XEUtils.commafy('abcdeabcdeabcdeabcde', { spaceNumber: 5, separator: ' ' }) // 'abcde abcde abcde abcde'
 ```
 
@@ -2203,7 +2333,7 @@ XEUtils.trimRight(' abc ') // ' abc'
 ```
 
 #### `escape(str)`
-转义HTML字符串，替换 `&`、`<`、`>`、`"`、`'`、\` 字符。
+转义 HTML 字符串，替换 `&`、`<`、`>`、`"`、`'` 字符（不转义反斜杠）。
 
 ```javascript
 XEUtils.escape('<a>link</a>') // '&lt;a&gt;link&lt;/a&gt;'
@@ -2217,15 +2347,15 @@ XEUtils.unescape('&lt;a&gt;link&lt;/a&gt;') // '<a>link</a>'
 ```
 
 #### `camelCase(str)`
-将带驼峰字符串转成字符串。
+将连字符分隔的字符串转成驼峰字符串。
 
 ```javascript
 XEUtils.camelCase('project-name') // 'projectName'
-XEUtils.camelCase('project_name_value') // 'projectNameValue'
+XEUtils.camelCase('project-name-value') // 'projectNameValue'
 ```
 
 #### `kebabCase(str)`
-将字符串转成驼峰字符串。
+将驼峰字符串转成连字符分隔的字符串。
 
 ```javascript
 XEUtils.kebabCase('projectName') // 'project-name'
@@ -2239,7 +2369,7 @@ XEUtils.repeat('a', 5) // 'aaaaa'
 XEUtils.repeat('ab', 3) // 'ababab'
 ```
 
-#### `padStart(str, targetLength, padString)`
+#### `padStart(str, targetLength[, padString])`
 用指定字符从前面开始补全字符串。
 
 ```javascript
@@ -2261,18 +2391,35 @@ XEUtils.startsWith('abc', 'b') // false
 ```
 
 #### `endsWith(str, val[, startIndex])`
-判断字符串是否在源字符串的尾部。
+判断 `val` 是否位于源字符串 `str` 的尾部；指定 `startIndex` 时，只检查到该位置为止。
 
 ```javascript
-XEUtils.endsWith('abc', 5, 'a') // false
+XEUtils.endsWith('abc', 'c') // true
+XEUtils.endsWith('abc', 'b', 2) // true
+XEUtils.endsWith('abc', 'a') // false
 ```
 
 #### `template(str, obj)`
-解析动态字符串模板。
+解析动态字符串模板，使用 `{{ key }}` 占位符（支持路径访问）。
 
 ```javascript
-XEUtils.template('{{ name }}', {name: 'test1'}) // test1
-XEUtils.template('{{ name }} {{{age}}}', {name: 'test1', age: 26}) // test1 {26}
+XEUtils.template('{{ name }}', {name: 'test1'}) // 'test1'
+XEUtils.template('{{ name }} {{{age}}}', {name: 'test1', age: 26}) // 'test1 {26}'
+```
+
+#### `toFormatString(str, obj)`
+使用 `{key}` 占位符格式化字符串，支持路径访问；与 `template` 的区别是占位符为单花括号。
+
+```javascript
+XEUtils.toFormatString('{name}今年{age}岁', {name: 'test1', age: 26}) // 'test1今年26岁'
+```
+
+#### `toString(obj)`
+将值转为字符串，是 `toValueString` 的别名；`null` 和 `undefined` 返回空字符串。
+
+```javascript
+XEUtils.toString(0) // '0'
+XEUtils.toString(null) // ''
 ```
 
 ---
@@ -2291,7 +2438,7 @@ XEUtils.parseUrl('http://localhost:8080/demo/#/home?id=123')
 //     id: '123'
 //   },
 //   host: 'localhost:8080',
-//   hostname: 'localhost.com',
+//   hostname: 'localhost',
 //   href: 'http://localhost:8080/demo/#/home?id=123',
 //   origin: 'http://localhost:8080',
 //   path: '/demo/',
@@ -2311,7 +2458,7 @@ XEUtils.serialize({id: 123, name: 'test1'}) // id=123&name=test1
 ```
 
 #### `unserialize(str)`
-反转序列化查询参数。
+反转序列化查询参数。`+` 会还原为空格（与 `serialize` 对称）；当某个参数包含多个 `=` 时视为无效格式，仅保留第一个 `=` 之前的内容作为键、之后的第一段作为值。
 
 ```javascript
 XEUtils.unserialize('id=123&name=test1') // {id: '123', name: 'test1'}
@@ -2325,16 +2472,22 @@ XEUtils.unserialize('id=123&name=test1') // {id: '123', name: 'test1'}
 获取浏览器信息。
 
 ```javascript
+// 以 Chrome 桌面浏览器为例
 XEUtils.browse()
 // {
+//   isNode: false,
+//   isMobile: false,
+//   isPC: true,
+//   isDoc: true,
+//   "-webkit": true,
 //   "-khtml": false,
 //   "-moz": false,
-//   "-ms": fasle,
+//   "-ms": false,
 //   "-o": false,
-//   "-webkit": true,
-//   isMobile: false,
-//   isNode: false,
-//   isPC: true,
+//   edge: false,
+//   firefox: false,
+//   msie: false,
+//   safari: false,
 //   isLocalStorage: true,
 //   isSessionStorage: true
 // }
@@ -2369,7 +2522,8 @@ XEUtils.locat()
 获取上下文路径。
 
 ```javascript
-XEUtils.getBaseURL() // http://localhost/demo/
+// 假设当前地址栏为 http://localhost/demo/index.html
+XEUtils.getBaseURL() // 'http://localhost/demo/'
 ```
 
 #### `cookie(name, value, options)`
@@ -2415,16 +2569,16 @@ XEUtils.cookie([{name: 'name', value: 'value'}])
 // 批量添加并设置domain/path/secure/expires 7天后过期
 XEUtils.cookie([{name: 'name', value: 'value', domain: 'xxx.com', path: '/', expires: 7, secure: true}])
 
-// 判断name是否存在
-XEUtils.cookie.has(name)
-// 添加
-XEUtils.cookie.set(name, value, option)
-XEUtils.cookie.set(name, value, option).set(name, value, option)
-// 根据name获取
-XEUtils.cookie.get(name)
+// 判断 name 是否存在
+XEUtils.cookie.has('name')
+// 添加（支持链式调用）
+XEUtils.cookie.set('name', 'value')
+XEUtils.cookie.set('name', 'value').set('name2', 'value2')
+// 根据 name 获取
+XEUtils.cookie.get('name')
 // 删除
-XEUtils.cookie.remove(name)
-XEUtils.cookie.remove(name, {path: '/'})
+XEUtils.cookie.remove('name')
+XEUtils.cookie.remove('name', {path: '/'})
 ```
 
 ---

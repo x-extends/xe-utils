@@ -4,14 +4,14 @@ var assign = require('./assign')
 var isFunction = require('./isFunction')
 
 /**
-  * 节流函数；当被调用 n 毫秒后才会执行，如果在这时间内又被调用则至少每隔 n 秒毫秒调用一次该函数
-  *
-  * @param {Function} callback 回调
-  * @param {Number} wait 多少毫秒
-  * @param {Object} options 参数{leading: 是否在之前执行, trailing: 是否在之后执行}
-  * @return {Function}
-  */
-function throttle (callback, wait, options) {
+ * 节流函数；当被调用 n 毫秒后才会执行，如果在这时间内又被调用则至少每隔 n 秒毫秒调用一次该函数
+ *
+ * @param {Function} callback 回调
+ * @param {Number} wait 多少毫秒
+ * @param {Object} options 参数{leading: 是否在之前执行, trailing: 是否在之后执行}
+ * @return {Function}
+ */
+function throttle(callback, wait, options) {
   var opts = assign({ leading: true, trailing: true }, options)
   var optLeading = opts.leading
   var optTrailing = opts.trailing
@@ -24,15 +24,15 @@ function throttle (callback, wait, options) {
   // 用 Set 统一管理，使 cancel() 能一次性清空全部，避免堆积定时器无法回收。
   var timers = null
 
-  function track (id) {
+  function track(id) {
     if (!timers) timers = {}
     timers[id] = 1
     return id
   }
-  function untrack (id) {
+  function untrack(id) {
     if (timers) delete timers[id]
   }
-  function clearAllTimers () {
+  function clearAllTimers() {
     if (timers) {
       for (var id in timers) {
         if (Object.prototype.hasOwnProperty.call(timers, id)) clearTimeout(Number(id))
@@ -43,12 +43,12 @@ function throttle (callback, wait, options) {
   }
 
   // 释放对参数与上下文的引用，避免闭包长期持有大对象
-  function gcFn () {
+  function gcFn() {
     args = null
     context = null
   }
 
-  function runFn () {
+  function runFn() {
     runFlag = true
     if (isFunction(callback)) {
       helperFunctionApply(callback, context, args)
@@ -57,7 +57,7 @@ function throttle (callback, wait, options) {
     gcFn()
   }
 
-  function endFn () {
+  function endFn() {
     untrack(timeout)
     timeout = null
     if (runFlag) {
@@ -71,7 +71,7 @@ function throttle (callback, wait, options) {
     gcFn()
   }
 
-  function cancelFn () {
+  function cancelFn() {
     var rest = timeout !== null || (timers && Object.keys(timers).length > 0)
     clearAllTimers()
     gcFn()
@@ -79,7 +79,7 @@ function throttle (callback, wait, options) {
     return !!rest
   }
 
-  function throttled () {
+  function throttled() {
     args = arguments
     context = this
     runFlag = false

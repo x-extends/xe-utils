@@ -1,4 +1,4 @@
-function helperCreateEmptyObj () {
+function helperCreateEmptyObj() {
   return Object.create(null)
 }
 

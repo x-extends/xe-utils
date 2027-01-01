@@ -11,17 +11,26 @@ var property = require('./property')
  * @param {*} context
  * @returns
  */
-function uniq (array, iterate, context) {
+function uniq(array, iterate, context) {
   var result = []
   if (iterate) {
     if (!isFunction(iterate)) {
       iterate = property(iterate)
     }
-    var val, valMap = {}
+    var val,
+      valList = []
     each(array, function (item, key) {
       val = iterate.call(context, item, key, array)
-      if (!valMap[val]) {
-        valMap[val] = 1
+      var isNaNVal = typeof val === 'number' && isNaN(val)
+      var isRepeat = false
+      for (var i = 0, len = valList.length; i < len; i++) {
+        if (valList[i] === val || (isNaNVal && typeof valList[i] === 'number' && isNaN(valList[i]))) {
+          isRepeat = true
+          break
+        }
+      }
+      if (!isRepeat) {
+        valList.push(val)
         result.push(item)
       }
     })

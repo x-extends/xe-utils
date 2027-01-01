@@ -14,15 +14,15 @@ var isValidDate = require('./isValidDate')
 var isNumber = require('./isNumber')
 
 /**
-  * 返回前几周或后几周的星期几
-  *
-  * @param {Date} date 日期
-  * @param {Number} offsetWeek 周(默认当前周)、前几周、后几周
-  * @param {Number} offsetDay 星期天(默认0)、星期一(1)、星期二(2)、星期三(3)、星期四(4)、星期五(5)、星期六(6)
-  * @param {Number} firstDay 周视图的起始天，默认星期一
-  * @return {Date}
-  */
-function getWhatWeek (date, offsetWeek, offsetDay, firstDay) {
+ * 返回前几周或后几周的星期几
+ *
+ * @param {Date} date 日期
+ * @param {Number} offsetWeek 周(默认当前周)、前几周、后几周
+ * @param {Number} offsetDay 星期天(默认0)、星期一(1)、星期二(2)、星期三(3)、星期四(4)、星期五(5)、星期六(6)
+ * @param {Number} firstDay 周视图的起始天，默认星期一
+ * @return {Date}
+ */
+function getWhatWeek(date, offsetWeek, offsetDay, firstDay) {
   date = toStringDate(date)
   if (isValidDate(date)) {
     var hasStartDay = isNumber(firstDay)

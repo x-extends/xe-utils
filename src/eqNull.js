@@ -6,7 +6,7 @@ var isUndefined = require('./isUndefined')
  * @param {Object} obj 对象
  * @return {Boolean}
  */
-function eqNull (obj) {
+function eqNull(obj) {
   return isNull(obj) || isUndefined(obj)
 }
 

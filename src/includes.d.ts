@@ -3,11 +3,11 @@
  * @param obj 对象
  * @param val 值
  */
-export declare function includes(obj: any, val: any): boolean;
+export declare function includes(obj: any, val: any): boolean
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    includes: typeof includes;
+    includes: typeof includes
   }
 }
 

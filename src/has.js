@@ -11,7 +11,7 @@ var helperParsePath = require('./helperParsePath')
  * @param {String/Function} property 键、路径
  * @return {Boolean}
  */
-function has (obj, property) {
+function has(obj, property) {
   if (obj) {
     if (hasOwnProp(obj, property)) {
       return true

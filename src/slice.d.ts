@@ -10,7 +10,7 @@ export declare function slice(array: any, start: number, end?: number): any[]
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    slice: typeof slice;
+    slice: typeof slice
   }
 }
 

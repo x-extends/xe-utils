@@ -1,4 +1,4 @@
-function helperNewDateByTime (time) {
+function helperNewDateByTime(time) {
   return new Date(time)
 }
 

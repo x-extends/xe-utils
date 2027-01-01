@@ -3,7 +3,7 @@ var helperArraySlice = require('./helperArraySlice')
 
 var each = require('./each')
 
-function eachTreeItem (parent, obj, iterate, context, path, node, parseChildren, opts) {
+function eachTreeItem(parent, obj, iterate, context, path, node, parseChildren, opts) {
   if (!obj) {
     return
   }

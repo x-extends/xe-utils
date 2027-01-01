@@ -44,6 +44,17 @@ describe('Number functions', () => {
     expect(XEUtils.random(10, 10)).toEqual(10)
     expect(XEUtils.random(5, 3)).toEqual(5)
     expect(XEUtils.random(2.5, 1)).toEqual(2.5)
+    // 上界为 0 时不应退化为默认值 9；小数边界不应越界
+    const randomMock = jest.spyOn(Math, 'random')
+    try {
+      randomMock.mockReturnValue(0.99)
+      expect(XEUtils.random(-5, 0)).toBeLessThanOrEqual(0)
+      expect(XEUtils.random(0, 2.9)).toBeLessThanOrEqual(2.9)
+      randomMock.mockReturnValue(0)
+      expect(XEUtils.random(2.5, 3.5)).toBeGreaterThanOrEqual(2.5)
+    } finally {
+      randomMock.mockRestore()
+    }
   })
 
   test('min()', () => {

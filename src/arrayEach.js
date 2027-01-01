@@ -1,6 +1,7 @@
-function arrayEach (list, iterate, context) {
+function arrayEach(list, iterate, context) {
   if (list) {
-    var index, len = list.length
+    var index,
+      len = list.length
     if (context != null) {
       for (index = 0; index < len; index++) {
         iterate.call(context, list[index], index, list)

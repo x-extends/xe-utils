@@ -3,7 +3,7 @@ var isString = require('./isString')
 var isArray = require('./isArray')
 var hasOwnProp = require('./hasOwnProp')
 
-function helperCreateiterateIndexOf (callback) {
+function helperCreateiterateIndexOf(callback) {
   return function (obj, iterate, context) {
     if (obj && isFunction(iterate)) {
       if (isArray(obj) || isString(obj)) {

@@ -6,7 +6,7 @@ var map = require('./map')
  * @param {Array} list 数组
  * @return {Array}
  */
-function toArray (list) {
+function toArray(list) {
   return map(list, function (item) {
     return item
   })

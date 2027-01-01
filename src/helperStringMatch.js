@@ -1,4 +1,4 @@
-function helperStringMatch (str, matcher) {
+function helperStringMatch(str, matcher) {
   return str.match(matcher)
 }
 

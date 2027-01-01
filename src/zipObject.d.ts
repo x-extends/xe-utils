@@ -4,11 +4,11 @@
  * @param values 值数组
  * @example
  */
-export declare function zipObject(props: any[], values: any[]): any;
+export declare function zipObject(props: any[], values: any[]): any
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    zipObject: typeof zipObject;
+    zipObject: typeof zipObject
   }
 }
 

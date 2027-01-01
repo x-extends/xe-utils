@@ -10,14 +10,14 @@ var toStringDate = require('./toStringDate')
 var isValidDate = require('./isValidDate')
 
 /**
-  * 返回前几年或后几年的日期
-  *
-  * @param {Date} date 日期或数字
-  * @param {Number} offset 年(默认当前年)、前几个年(数值)、后几个年(数值)
-  * @param {Number/String} month 获取哪月(null默认当前年)、年初(first)、年末(last)、指定月份（0-11）
-  * @return {Date}
-  */
-function getWhatYear (date, offset, month) {
+ * 返回前几年或后几年的日期
+ *
+ * @param {Date} date 日期或数字
+ * @param {Number} offset 年(默认当前年)、前几个年(数值)、后几个年(数值)
+ * @param {Number/String} month 获取哪月(null默认当前年)、年初(first)、年末(last)、指定月份（0-11）
+ * @return {Date}
+ */
+function getWhatYear(date, offset, month) {
   date = toStringDate(date)
   if (!isValidDate(date)) {
     return date

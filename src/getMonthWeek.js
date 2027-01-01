@@ -18,7 +18,7 @@ var isValidDate = require('./isValidDate')
  * @param {Number} firstDay 周视图的起始天，默认星期一
  * @return {Number}
  */
-function getMonthWeek (date, firstDay) {
+function getMonthWeek(date, firstDay) {
   var viewStartDay = isNumber(firstDay) ? firstDay : setupDefaults.firstDayOfWeek
   var targetDate = toStringDate(date)
   if (!isValidDate(targetDate)) {

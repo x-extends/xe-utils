@@ -1,6 +1,6 @@
 var hasOwnProp = require('./hasOwnProp')
 
-function objectEach (obj, iterate, context) {
+function objectEach(obj, iterate, context) {
   if (obj) {
     for (var key in obj) {
       if (hasOwnProp(obj, key)) {

@@ -1,4 +1,4 @@
-function helperMathFloor (num) {
+function helperMathFloor(num) {
   return Math.floor(num)
 }
 

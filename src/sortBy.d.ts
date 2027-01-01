@@ -12,7 +12,7 @@ declare module './ctor' {
      * 被 orderBy 替换
      * @deprecated
      */
-    sortBy: typeof sortBy;
+    sortBy: typeof sortBy
   }
 }
 

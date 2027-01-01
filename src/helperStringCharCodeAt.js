@@ -1,4 +1,4 @@
-function helperStringCharCodeAt (str, i) {
+function helperStringCharCodeAt(str, i) {
   return str.charCodeAt(i)
 }
 

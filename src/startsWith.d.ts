@@ -4,11 +4,11 @@
  * @param val 值
  * @param startIndex 开始索引
  */
-export declare function startsWith(str: number | string | null, val: string, startIndex?: number): string;
+export declare function startsWith(str: number | string | null, val: string, startIndex?: number): string
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    startsWith: typeof startsWith;
+    startsWith: typeof startsWith
   }
 }
 

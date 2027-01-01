@@ -8,26 +8,27 @@ var assign = require('./assign')
 var arrayEach = require('./arrayEach')
 
 /* eslint-disable valid-typeof */
-function isBrowseStorage (storage) {
+function isBrowseStorage(storage) {
   try {
     var testKey = '__xe_t'
     storage.setItem(testKey, 1)
     storage.removeItem(testKey)
     return true
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
     return false
   }
 }
 
-function isBrowseType (type) {
+function isBrowseType(type) {
   return helperStringIndexOf(navigator.userAgent, type) > -1
 }
 
 /**
-  * 获取浏览器内核
-  * @return Object
-  */
-function browse () {
+ * 获取浏览器内核
+ * @return Object
+ */
+function browse() {
   var $body, isChrome, isEdge
   var isMobile = false
   var isLocalStorage = false
@@ -52,9 +53,11 @@ function browse () {
     }
     try {
       isLocalStorage = isBrowseStorage(staticWindow.localStorage)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {}
     try {
       isSessionStorage = isBrowseStorage(staticWindow.sessionStorage)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {}
     assign(result, {
       edge: isEdge,

@@ -113,12 +113,14 @@ describe('location functions', () => {
     expect(XEUtils.unserialize('a=1&a=2')).toEqual({ a: '2' })
     // 无 = 的片段值为空串
     expect(XEUtils.unserialize('a')).toEqual({ a: '' })
-    // 多个 = 只取第一段值
+    // 多个 = 属于无效格式，忽略后续 =2
     expect(XEUtils.unserialize('a=1=2')).toEqual({ a: '1' })
     // %20 解码为空格
     expect(XEUtils.unserialize('name=a%20b')).toEqual({ name: 'a b' })
-    // + 不会被解码为空格（与 serialize 不对称）
-    expect(XEUtils.unserialize('name=a+b')).toEqual({ name: 'a+b' })
+    // + 解码为空格（与 serialize 对称）
+    expect(XEUtils.unserialize('name=a+b')).toEqual({ name: 'a b' })
+    // 编码的 + 不会被误解码为空格
+    expect(XEUtils.unserialize('name=a%2Bb')).toEqual({ name: 'a+b' })
     // 中文解码
     expect(XEUtils.unserialize('%E4%B8%AD%E6%96%87=%E5%80%BC')).toEqual({ 中文: '值' })
     // 数组参数不会还原为数组，键保留字面量且后者覆盖
@@ -278,8 +280,8 @@ describe('location functions', () => {
     expect(XEUtils.parseUrl('http://a.com/?').searchQuery).toEqual({})
     // 只有 # 没有 hash 内容
     expect(XEUtils.parseUrl('http://a.com/#').hash).toEqual('')
-    // 查询参数编码：%20 解码为空格，+ 保留字面量
-    expect(XEUtils.parseUrl('http://a.com/?name=a%20b&x=a+b').searchQuery).toEqual({ name: 'a b', x: 'a+b' })
+    // 查询参数编码：%20 与 + 均解码为空格
+    expect(XEUtils.parseUrl('http://a.com/?name=a%20b&x=a+b').searchQuery).toEqual({ name: 'a b', x: 'a b' })
     // 多参数与 hash 查询并存
     const parsed = XEUtils.parseUrl('http://a.com/p?a=1&b=2#/h?c=3')
     expect(parsed.searchQuery).toEqual({ a: '1', b: '2' })

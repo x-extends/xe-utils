@@ -8,7 +8,7 @@ var toNumber = require('./toNumber')
  * @param { Number } num2 数值2
  * @return {Number}
  */
-function divide (num1, num2) {
+function divide(num1, num2) {
   return helperNumberDivide(toNumber(num1), toNumber(num2))
 }
 

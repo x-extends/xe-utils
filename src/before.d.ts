@@ -4,11 +4,11 @@
  * @param callback 回调
  * @param context 上下文
  */
-export declare function before<C = any>(count: number, callback: (this: C, rests: any[], ...args: any[]) => any, context?: C): (this: any, ...args: any[]) => any;
+export declare function before<C = any>(count: number, callback: (this: C, rests: any[], ...args: any[]) => any, context?: C): (this: any, ...args: any[]) => any
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    before: typeof before;
+    before: typeof before
   }
 }
 

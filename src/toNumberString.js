@@ -9,7 +9,7 @@ var helperStringMatch = require('./helperStringMatch')
  *
  * @return {Number}
  */
-function toNumberString (num) {
+function toNumberString(num) {
   var rest = '' + num
   var scienceMatchs = helperStringMatch(rest, /^([-+]?)((\d+)|((\d+)?[.](\d+)?))e([-+]{1})([0-9]+)$/)
   if (scienceMatchs) {

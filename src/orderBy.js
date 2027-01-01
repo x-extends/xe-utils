@@ -12,7 +12,7 @@ var ORDER_PROP_ASC = 'asc'
 var ORDER_PROP_DESC = 'desc'
 
 // '' < 数字 < 字符 < null < undefined
-function handleSort (v1, v2) {
+function handleSort(v1, v2) {
   // 相等必须返回 0（含 null === null、undefined === undefined），
   if (v1 === v2) {
     return 0
@@ -30,7 +30,7 @@ function handleSort (v1, v2) {
   if (isNull(v2)) {
     return -1
   }
-  return v1 && v1.localeCompare ? v1.localeCompare(v2) : (v1 > v2 ? 1 : -1)
+  return v1 && v1.localeCompare ? v1.localeCompare(v2) : v1 > v2 ? 1 : -1
 }
 
 /**
@@ -41,7 +41,7 @@ function handleSort (v1, v2) {
  * @param {Object} context 上下文
  * @return {Array}
  */
-function orderBy (arr, fieldConfs, context) {
+function orderBy(arr, fieldConfs, context) {
   if (!arr) {
     return []
   }
@@ -88,7 +88,7 @@ function orderBy (arr, fieldConfs, context) {
     var keys = new Array(confLen)
     for (var f = 0; f < confLen; f++) {
       var fd = fields[f]
-      keys[f] = isFunction(fd) ? fd.call(context, data, j, arr) : (fd ? get(data, fd) : data)
+      keys[f] = isFunction(fd) ? fd.call(context, data, j, arr) : fd ? get(data, fd) : data
     }
     list[j] = {
       data: data,
@@ -97,7 +97,7 @@ function orderBy (arr, fieldConfs, context) {
   }
 
   // 从最后一条规则向前链式构建多字段比较器
-  function makeCompare (idx, orderDesc, next) {
+  function makeCompare(idx, orderDesc, next) {
     return function (item1, item2) {
       var k1 = item1.keys[idx]
       var k2 = item2.keys[idx]

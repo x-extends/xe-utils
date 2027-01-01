@@ -11,14 +11,14 @@ var toStringDate = require('./toStringDate')
 var isValidDate = require('./isValidDate')
 
 /**
-  * 返回前几小时或后几小时的日期
-  *
-  * @param {Date} date 日期或数字
-  * @param {Number} offset 小时偏移量(默认0)、前几小时、后几小时
-  * @param {String} mode 指定分钟(null默认当前分)、0分(first)、59分(last)
-  * @return {Date}
-  */
-function getWhatHours (date, offset, mode) {
+ * 返回前几小时或后几小时的日期
+ *
+ * @param {Date} date 日期或数字
+ * @param {Number} offset 小时偏移量(默认0)、前几小时、后几小时
+ * @param {String} mode 指定分钟(null默认当前分)、0分(first)、59分(last)
+ * @return {Date}
+ */
+function getWhatHours(date, offset, mode) {
   date = toStringDate(date)
   if (!isValidDate(date)) {
     return date

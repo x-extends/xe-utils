@@ -6,7 +6,7 @@ var helperMathPow = require('./helperMathPow')
 var toNumberString = require('./toNumberString')
 var multiply = require('./multiply')
 
-function helperNumberDivide (divisor, dividend) {
+function helperNumberDivide(divisor, dividend) {
   var str1 = toNumberString(divisor)
   var str2 = toNumberString(dividend)
   var divisorDecimal = helperNumberDecimal(str1)

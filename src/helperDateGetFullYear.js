@@ -1,4 +1,4 @@
-function helperDateGetFullYear (date) {
+function helperDateGetFullYear(date) {
   return date.getFullYear()
 }
 

@@ -9,7 +9,7 @@ var helperStringIndexOf = require('./helperStringIndexOf')
 var staticParsePathNames = require('./staticParsePathNames')
 var staticParsePathIdxs = require('./staticParsePathIdxs')
 
-function getValueByPath (obj, property) {
+function getValueByPath(obj, property) {
   if (!obj) {
     return
   }
@@ -52,7 +52,7 @@ function getValueByPath (obj, property) {
  * @param {Object} defaultValue 默认值
  * @return {Object}
  */
-function get (obj, property, defaultValue) {
+function get(obj, property, defaultValue) {
   if (eqNull(obj)) {
     return defaultValue
   }

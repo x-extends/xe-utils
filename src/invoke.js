@@ -4,7 +4,7 @@ var map = require('./map')
 
 var isArray = require('./isArray')
 
-function deepGetObj (obj, path) {
+function deepGetObj(obj, path) {
   var index = 0
   var len = path.length
   while (obj && index < len) {
@@ -21,7 +21,7 @@ function deepGetObj (obj, path) {
  * @param {...Object} arguments
  * @return {Array}
  */
-function invoke (list, path) {
+function invoke(list, path) {
   var func
   var args = arguments
   var params = []

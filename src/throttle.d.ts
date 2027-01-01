@@ -2,11 +2,11 @@ export interface ThrottleOptions {
   /**
    * 是否在之前执行
    */
-  leading?: boolean;
+  leading?: boolean
   /**
    * 是否在之后执行
    */
-  trailing?: boolean;
+  trailing?: boolean
 }
 
 /**
@@ -15,11 +15,11 @@ export interface ThrottleOptions {
  * @param wait 毫秒
  * @param options 可选参数
  */
-export declare function throttle<C = any>(callback: (this: C, ...args: any[]) => any, wait: number, options?: ThrottleOptions): (this: C, ...args: any[]) => any;
+export declare function throttle<C = any>(callback: (this: C, ...args: any[]) => any, wait: number, options?: ThrottleOptions): (this: C, ...args: any[]) => any
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    throttle: typeof throttle;
+    throttle: typeof throttle
   }
 }
 

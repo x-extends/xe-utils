@@ -10,11 +10,11 @@ each(staticEscapeMap, function (item, key) {
 })
 
 /**
-  * 反转escape
-  *
-  * @param {String} str 字符串
-  * @return {String}
-  */
+ * 反转escape
+ *
+ * @param {String} str 字符串
+ * @return {String}
+ */
 var unescape = helperFormatEscaper(unescapeMap)
 
 module.exports = unescape

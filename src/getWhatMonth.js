@@ -10,14 +10,14 @@ var isValidDate = require('./isValidDate')
 var isNumber = require('./isNumber')
 
 /**
-  * 返回前几月或后几月的日期
-  *
-  * @param {Date} date 日期或数字
-  * @param {Number} offsetMonth 月(默认当前月)、前几个月、后几个月
-  * @param {Number/String} offsetDay 获取哪天：月初(first)、月末(last)、指定天数(数值)，如果为空，但超过指定月份的天数时，则默认单月最后一天
-  * @return {Date}
-  */
-function getWhatMonth (date, offsetMonth, offsetDay) {
+ * 返回前几月或后几月的日期
+ *
+ * @param {Date} date 日期或数字
+ * @param {Number} offsetMonth 月(默认当前月)、前几个月、后几个月
+ * @param {Number/String} offsetDay 获取哪天：月初(first)、月末(last)、指定天数(数值)，如果为空，但超过指定月份的天数时，则默认单月最后一天
+ * @return {Date}
+ */
+function getWhatMonth(date, offsetMonth, offsetDay) {
   var monthNum = offsetMonth && !isNaN(offsetMonth) ? Number(offsetMonth) : 0
   date = toStringDate(date)
   if (!isValidDate(date)) {

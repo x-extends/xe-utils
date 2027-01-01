@@ -8,7 +8,7 @@ var helperArraySlice = require('./helperArraySlice')
 var isString = require('./isString')
 
 // 纯数字判定
-function isDigits (s) {
+function isDigits(s) {
   var l = s.length
   if (l === 0) {
     return false
@@ -22,7 +22,7 @@ function isDigits (s) {
   return true
 }
 
-function pushSeg (seg) {
+function pushSeg(seg) {
   var l = seg.length
   if (l > 0 && helperStringCharCodeAt(seg, l - 1) === 93 /* ] */) {
     var b = seg.lastIndexOf('[')
@@ -40,7 +40,7 @@ function pushSeg (seg) {
 }
 
 // 清空复用数组并返回 0 段（表示非法/无匹配路径，让 has/get/set 落到未找到分支）
-function resetNone () {
+function resetNone() {
   staticParsePathNames.length = 0
   staticParsePathIdxs.length = 0
   return 0
@@ -51,7 +51,7 @@ function resetNone () {
  * @param {String/Function} property 键、路径
  * @return {Number} 段数量
  */
-function helperParsePath (property) {
+function helperParsePath(property) {
   staticParsePathNames.length = 0
   staticParsePathIdxs.length = 0
   // 数组形式：按原样逐段处理

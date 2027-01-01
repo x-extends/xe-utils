@@ -9,7 +9,7 @@ var helperCheckCopyKey = require('./helperCheckCopyKey')
  * 合并单个值
  * 基本类型 / 函数直接返回，避免无谓的类型判断与 clone 装箱
  */
-function handleMergeValue (targetVal, val) {
+function handleMergeValue(targetVal, val) {
   var t = typeof val
   // 函数直接引用赋值（不深拷贝）
   if (t === 'function') {
@@ -22,7 +22,7 @@ function handleMergeValue (targetVal, val) {
   return handleMerge(targetVal, val)
 }
 
-function handleMerge (target, source) {
+function handleMerge(target, source) {
   // 先判断 source，不可合并直接 clone 返回，省 target 的类型判断
   if (isArray(source)) {
     if (isArray(target)) {
@@ -52,13 +52,13 @@ function handleMerge (target, source) {
 }
 
 /**
-  * 将一个或多个源对象合并到目标对象中
-  *
-  * @param {Object} target 目标对象
-  * @param {...Object}
-  * @return {Object}
-  */
-function merge (target) {
+ * 将一个或多个源对象合并到目标对象中
+ *
+ * @param {Object} target 目标对象
+ * @param {...Object}
+ * @return {Object}
+ */
+function merge(target) {
   if (!target) {
     target = {}
   }

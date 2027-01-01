@@ -1,12 +1,12 @@
 /**
-  * 序号列表生成函数
-  *
-  * @param {Number} start 起始值
-  * @param {Number} stop 结束值
-  * @param {Number} step 自增值
-  * @return {Array}
-  */
-function range (start, stop, step) {
+ * 序号列表生成函数
+ *
+ * @param {Number} start 起始值
+ * @param {Number} stop 结束值
+ * @param {Number} step 自增值
+ * @return {Array}
+ */
+function range(start, stop, step) {
   var result = []
   var args = arguments
   var index, len, size
@@ -22,7 +22,7 @@ function range (start, stop, step) {
     if (step <= 0) {
       return result
     }
-    size = (len - index + (step - 1)) / step >> 0
+    size = ((len - index + (step - 1)) / step) >> 0
     if (size > 0) {
       result.length = size
       for (var i = 0; i < size; i++) {

@@ -4,7 +4,7 @@ var get = require('./get')
 
 var arrayEach = require('./arrayEach')
 
-function helperCreateMinMax (handle) {
+function helperCreateMinMax(handle) {
   return function (arr, iterate) {
     if (arr && arr.length) {
       var rest, itemIndex

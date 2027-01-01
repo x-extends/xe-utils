@@ -3,11 +3,11 @@
  * @param obj1 值1
  * @param obj2 值2
  */
-export declare function isEqual(obj1: any, obj2: any): boolean;
+export declare function isEqual(obj1: any, obj2: any): boolean
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    isEqual: typeof isEqual;
+    isEqual: typeof isEqual
   }
 }
 

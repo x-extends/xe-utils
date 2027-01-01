@@ -2,12 +2,12 @@ var uniq = require('./uniq')
 var toArray = require('./toArray')
 
 /**
-  * 将多个数的值返回唯一的并集数组
-  *
-  * @param {...Array} 数组
-  * @return {Array}
-  */
-function union () {
+ * 将多个数的值返回唯一的并集数组
+ *
+ * @param {...Array} 数组
+ * @return {Array}
+ */
+function union() {
   var args = arguments
   var len = args.length
   var result = []

@@ -1,4 +1,4 @@
-function helperDateGetDate (date) {
+function helperDateGetDate(date) {
   return date.getDate()
 }
 

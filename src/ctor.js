@@ -10,7 +10,7 @@ var assign = require('./assign')
 
 var XEUtils = function () {}
 
-function mixin () {
+function mixin() {
   arrayEach(arguments, function (methods) {
     each(methods, function (fn, name) {
       XEUtils[name] = isFunction(fn)
@@ -24,11 +24,11 @@ function mixin () {
   })
 }
 
-function setConfig (options) {
+function setConfig(options) {
   return assign(setupDefaults, options)
 }
 
-function getConfig () {
+function getConfig() {
   return setupDefaults
 }
 

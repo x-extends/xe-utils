@@ -11,12 +11,12 @@ var isValidDate = require('./isValidDate')
 var daysBeforeMonth = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 
 /**
-  * 返回某个年份的第几天
-  *
-  * @param {Date} date 日期或数字
-  * @return {Number}
-  */
-function getYearDay (date) {
+ * 返回某个年份的第几天
+ *
+ * @param {Date} date 日期或数字
+ * @return {Number}
+ */
+function getYearDay(date) {
   date = toStringDate(date)
   if (isValidDate(date)) {
     var year = helperDateGetFullYear(date)

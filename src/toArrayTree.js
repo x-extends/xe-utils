@@ -9,7 +9,7 @@ var isArray = require('./isArray')
 
 var assign = require('./assign')
 
-function strictTree (array, optChildren) {
+function strictTree(array, optChildren) {
   for (var i = 0, len = array.length; i < len; i++) {
     var item = array[i]
     var children = item[optChildren]
@@ -20,13 +20,13 @@ function strictTree (array, optChildren) {
 }
 
 /**
-  * 将一个带层级的数据列表转成树结构
-  *
-  * @param {Array} array 数组
-  * @param {Object} options {strict: false, parentKey: 'parentId', key: 'id', children: 'children', mapChildren: 'children', data: 'data'}
-  * @return {Array}
-  */
-function toArrayTree (array, options) {
+ * 将一个带层级的数据列表转成树结构
+ *
+ * @param {Array} array 数组
+ * @param {Object} options {strict: false, parentKey: 'parentId', key: 'id', children: 'children', mapChildren: 'children', data: 'data'}
+ * @return {Array}
+ */
+function toArrayTree(array, options) {
   var opts = assign({}, setupDefaults.treeOptions, options)
   var optStrict = opts.strict
   var optKey = opts.key

@@ -6,12 +6,12 @@ var isError = require('./isError')
 var isNull = require('./isNull')
 
 /**
-  * 获取对象类型
-  *
-  * @param {Object} obj 对象
-  * @return {String}
-  */
-function getType (obj) {
+ * 获取对象类型
+ *
+ * @param {Object} obj 对象
+ * @return {String}
+ */
+function getType(obj) {
   if (isNull(obj)) {
     return 'null'
   }

@@ -1,6 +1,6 @@
 var each = require('./each')
 
-function helperCreateGetObjects (name, getIndex) {
+function helperCreateGetObjects(name, getIndex) {
   var proMethod = Object[name]
 
   if (proMethod) {

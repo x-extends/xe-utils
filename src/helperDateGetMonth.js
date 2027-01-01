@@ -1,4 +1,4 @@
-function helperDateGetMonth (date) {
+function helperDateGetMonth(date) {
   return date.getMonth()
 }
 

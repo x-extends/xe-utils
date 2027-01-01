@@ -1,6 +1,6 @@
 var staticChildren = require('./staticChildren')
 
-function helperCreateTreeFunc (handle) {
+function helperCreateTreeFunc(handle) {
   return function (obj, iterate, options, context) {
     var opts = options || {}
     var optChildren = opts.children || staticChildren

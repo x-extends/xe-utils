@@ -1,4 +1,4 @@
-function helperMathRound (num) {
+function helperMathRound(num) {
   return Math.round(num)
 }
 

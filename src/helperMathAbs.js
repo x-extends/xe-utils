@@ -1,4 +1,4 @@
-function helperMathAbs (num) {
+function helperMathAbs(num) {
   return Math.abs(num)
 }
 

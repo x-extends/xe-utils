@@ -10,7 +10,7 @@ var isString = require('./isString')
  * @param {Number} startIndex 开始索引
  * @param {Number} endIndex 结束索引
  */
-function slice (data, startIndex, endIndex) {
+function slice(data, startIndex, endIndex) {
   if (!data) {
     return isString(data) ? '' : []
   }

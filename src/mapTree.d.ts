@@ -1,6 +1,6 @@
 export interface MapTreeOptions {
-  children?: string;
-  mapChildren?: string;
+  children?: string
+  mapChildren?: string
 }
 
 /**
@@ -11,57 +11,18 @@ export interface MapTreeOptions {
  * @param {Object} context 上下文
  */
 export type MapTree = {
-  <T, U, C = any>(
-    array: T[] | undefined,
-    iterate: (
-      this: C,
-      item: T,
-      index: number,
-      items: T[],
-      path: string[],
-      parent: T,
-      nodes: T[]
-    ) => U,
-    options?: MapTreeOptions,
-    context?: C
-  ): U[];
+  <T, U, C = any>(array: T[] | undefined, iterate: (this: C, item: T, index: number, items: T[], path: string[], parent: T, nodes: T[]) => U, options?: MapTreeOptions, context?: C): U[]
 
-  <U, C = any>(
-    array: any[],
-    iterate: (
-      this: C,
-      item: any,
-      index: number,
-      items: any[],
-      path: string[],
-      parent: any,
-      nodes: any[]
-    ) => U,
-    options?: MapTreeOptions,
-    context?: C
-  ): U[];
+  <U, C = any>(array: any[], iterate: (this: C, item: any, index: number, items: any[], path: string[], parent: any, nodes: any[]) => U, options?: MapTreeOptions, context?: C): U[]
 
-  <U, C = any>(
-    array: any,
-    iterate: (
-      this: C,
-      item: any,
-      index: number,
-      items: any,
-      path: string[],
-      parent: any,
-      nodes: any
-    ) => U,
-    options?: MapTreeOptions,
-    context?: C
-  ): U[];
-};
+  <U, C = any>(array: any, iterate: (this: C, item: any, index: number, items: any, path: string[], parent: any, nodes: any) => U, options?: MapTreeOptions, context?: C): U[]
+}
 
 export declare const mapTree: MapTree
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    mapTree: typeof mapTree;
+    mapTree: typeof mapTree
   }
 }
 

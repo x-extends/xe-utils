@@ -7,13 +7,13 @@ var toStringDate = require('./toStringDate')
 var isValidDate = require('./isValidDate')
 
 /**
-  * 返回某个季度的天数
-  *
-  * @param {Date} date 日期或数字
-  * @param {Number} offset 季度(默认当季度)、前几个季度、后几个季度
-  * @return {Number}
-  */
-function getDayOfQuarter (date, offsetNum) {
+ * 返回某个季度的天数
+ *
+ * @param {Date} date 日期或数字
+ * @param {Number} offset 季度(默认当季度)、前几个季度、后几个季度
+ * @return {Number}
+ */
+function getDayOfQuarter(date, offsetNum) {
   date = toStringDate(date)
   if (isValidDate(date)) {
     var oNum = offsetNum && !isNaN(offsetNum) ? offsetNum : 0

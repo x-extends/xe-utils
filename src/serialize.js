@@ -8,7 +8,7 @@ var isNull = require('./isNull')
 var isUndefined = require('./isUndefined')
 var isPlainObject = require('./isPlainObject')
 
-function stringifyParams (resultVal, resultKey, isArr) {
+function stringifyParams(resultVal, resultKey, isArr) {
   var _arr
   var result = []
   each(resultVal, function (item, key) {
@@ -27,7 +27,7 @@ function stringifyParams (resultVal, resultKey, isArr) {
  *
  * @param {Object} query 查询参数
  */
-function serialize (query) {
+function serialize(query) {
   var _arr
   var params = []
   each(query, function (item, key) {

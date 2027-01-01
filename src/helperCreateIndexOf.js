@@ -2,7 +2,7 @@ var isArray = require('./isArray')
 var isString = require('./isString')
 var hasOwnProp = require('./hasOwnProp')
 
-function helperCreateIndexOf (name, callback) {
+function helperCreateIndexOf(name, callback) {
   return function (obj, val) {
     if (obj) {
       if (obj[name]) {

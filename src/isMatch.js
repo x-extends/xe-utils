@@ -12,15 +12,17 @@ var includeArrays = require('./includeArrays')
  * @param {Object} source 值
  * @return {Boolean}
  */
-function isMatch (obj, source) {
+function isMatch(obj, source) {
   var objKeys = keys(obj)
   var sourceKeys = keys(source)
   if (sourceKeys.length) {
     if (includeArrays(objKeys, sourceKeys)) {
       return every(sourceKeys, function (key2) {
-        return findIndexOf(objKeys, function (key1) {
-          return key1 === key2 && isEqual(obj[key1], source[key2])
-        }) > -1
+        return (
+          findIndexOf(objKeys, function (key1) {
+            return key1 === key2 && isEqual(obj[key1], source[key2])
+          }) > -1
+        )
       })
     }
   } else {

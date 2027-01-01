@@ -3,11 +3,11 @@
  * @param obj 对象
  * @param key 键值
  */
-export declare function hasOwnProp(obj: any, key: string | number): boolean;
+export declare function hasOwnProp(obj: any, key: string | number): boolean
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    hasOwnProp: typeof hasOwnProp;
+    hasOwnProp: typeof hasOwnProp
   }
 }
 

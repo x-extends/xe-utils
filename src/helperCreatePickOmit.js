@@ -7,7 +7,7 @@ var arrayEach = require('./arrayEach')
 var hasOwnProp = require('./hasOwnProp')
 var findIndexOf = require('./findIndexOf')
 
-function helperCreatePickOmit (case1, case2) {
+function helperCreatePickOmit(case1, case2) {
   return function (obj, callback) {
     var item, index
     var rest = {}
@@ -24,13 +24,17 @@ function helperCreatePickOmit (case1, case2) {
       callback = 0
     }
     each(obj, function (val, key) {
-      if ((callback
-        ? callback.call(context, val, key, obj)
-        : findIndexOf(result, function (name) {
-          return name === key
-        }) > -1)
-        ? case1
-        : case2) {
+      if (
+        (
+          callback
+            ? callback.call(context, val, key, obj)
+            : findIndexOf(result, function (name) {
+              return name === key
+            }) > -1
+        )
+          ? case1
+          : case2
+      ) {
         rest[key] = val
       }
     })

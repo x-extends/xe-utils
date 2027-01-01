@@ -3,11 +3,11 @@
  * @param obj 对象
  * @param source 值
  */
-export declare function isMatch(obj: any, source: any): boolean;
+export declare function isMatch(obj: any, source: any): boolean
 
 declare module './ctor' {
   interface XEUtilsMethods {
-    isMatch: typeof isMatch;
+    isMatch: typeof isMatch
   }
 }
 

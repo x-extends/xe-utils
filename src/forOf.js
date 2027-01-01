@@ -2,10 +2,10 @@ var isArray = require('./isArray')
 var hasOwnProp = require('./hasOwnProp')
 
 /**
-  * 已废弃，被 some, every 替换
-  * @deprecated
-  */
-function forOf (obj, iterate, context) {
+ * 已废弃，被 some, every 替换
+ * @deprecated
+ */
+function forOf(obj, iterate, context) {
   if (obj) {
     if (isArray(obj)) {
       for (var index = 0, len = obj.length; index < len; index++) {

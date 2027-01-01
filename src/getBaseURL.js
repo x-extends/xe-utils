@@ -5,7 +5,7 @@ var helperStringSubstring = require('./helperStringSubstring')
 
 var lastIndexOf = require('./lastIndexOf')
 
-function getBaseURL () {
+function getBaseURL() {
   if (staticLocation) {
     var pathname = staticLocation.pathname
     var lastIndex = lastIndexOf(pathname, '/') + 1

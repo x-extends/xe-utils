@@ -13,7 +13,7 @@ var staticDecodeURIComponent = require('./staticDecodeURIComponent')
 var staticObjectToString = require('./staticObjectToString')
 var staticParseInt = require('./staticParseInt')
 var staticEscapeMap = require('./staticEscapeMap')
-var staticParsePathNames = require('.//staticParsePathNames')
+var staticParsePathNames = require('./staticParsePathNames')
 var staticParsePathIdxs = require('./staticParsePathIdxs')
 
 var staticExports = {

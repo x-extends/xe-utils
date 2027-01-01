@@ -1,6 +1,6 @@
 var staticParseInt = require('./staticParseInt')
 
-function helperStringRepeat (str, count) {
+function helperStringRepeat(str, count) {
   if (str.repeat) {
     return str.repeat(count)
   }
