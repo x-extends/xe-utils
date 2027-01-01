@@ -1821,6 +1821,8 @@ describe('Base functions', () => {
     expect(
       XEUtils.arrayIndexOf([11, 22, 33, 22], 33)
     ).toEqual(2)
+    // 非数组入参 → TypeError（与 indexOf 的宽松契约不同）
+    expect(() => XEUtils.arrayIndexOf(null, 22)).toThrow(TypeError)
   })
 
   test('lastIndexOf()', () => {
@@ -1863,6 +1865,8 @@ describe('Base functions', () => {
     expect(
       XEUtils.arrayLastIndexOf([11, 22, 33, 22], 33)
     ).toEqual(2)
+    // 非数组入参 → TypeError（与 lastIndexOf 的宽松契约不同）
+    expect(() => XEUtils.arrayLastIndexOf(null, 22)).toThrow(TypeError)
   })
 
   test('findIndexOf()', () => {
@@ -2582,6 +2586,8 @@ describe('Base functions', () => {
     expect(
       rest
     ).toEqual([[{ a: 11 }, 0], [{ b: 22 }, 1], [{ c: 33 }, 2]])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.arrayEach([11, 22], {})).toThrow(TypeError)
   })
 
   test('objectEach()', () => {
@@ -2608,6 +2614,8 @@ describe('Base functions', () => {
     expect(
       rest2
     ).toEqual([[11, 'a'], [55, 'e'], [33, 'c']])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.objectEach({ a: 11 }, null)).toThrow(TypeError)
   })
 
   test('each()', () => {
@@ -2666,6 +2674,8 @@ describe('Base functions', () => {
     expect(
       rest
     ).toEqual(['aa', 'cc', 'bb', 'ee'])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.each({ a: 11 }, null)).toThrow(TypeError)
   })
 
   test('lastEach()', () => {
@@ -2723,6 +2733,8 @@ describe('Base functions', () => {
     expect(
       rest
     ).toEqual(['ee', 'bb', 'cc', 'aa'])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.lastEach({ a: 11 }, null)).toThrow(TypeError)
   })
 
   test('forOf()', () => {
@@ -2818,6 +2830,8 @@ describe('Base functions', () => {
       this.sum += val
     }, ctx)
     expect(ctx.sum).toEqual(6)
+    // 回调无效 → TypeError
+    expect(() => XEUtils.forOf({ a: 11 }, null)).toThrow(TypeError)
   })
 
   test('lastForOf()', () => {
@@ -2900,6 +2914,8 @@ describe('Base functions', () => {
       this.rest.push(val)
     }, ctx)
     expect(ctx.rest).toEqual([3, 2, 1])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.lastForOf({ a: 11 }, null)).toThrow(TypeError)
   })
 
   test('has()', () => {

@@ -585,6 +585,10 @@ describe('Array functions', () => {
     expect(
       XEUtils.sample([11, 22, 33, 44, 55], 3).length
     ).toEqual(3)
+    // count 边界：负数返回空数组
+    expect(
+      XEUtils.sample([11, 22, 33], -1)
+    ).toEqual([])
   })
 
   test('some()', () => {
@@ -1300,6 +1304,8 @@ describe('Array functions', () => {
     const cwArr = [1, 2, 3]
     expect(XEUtils.copyWithin(cwArr, 1)).toBe(cwArr)
     expect(cwArr).toEqual([1, 1, 2])
+    // 非数组入参 → TypeError
+    expect(() => XEUtils.copyWithin(null, 1)).toThrow(TypeError)
   })
 
   test('chunk()', () => {
@@ -1381,6 +1387,16 @@ describe('Array functions', () => {
     expect(
       XEUtils.chunk('abc', 2)
     ).toEqual([])
+    // size 边界：0/NaN 视为逐元素分组，负数视为整体一块
+    expect(
+      XEUtils.chunk(['a', 'b', 'c', 'd'], 0)
+    ).toEqual([['a'], ['b'], ['c'], ['d']])
+    expect(
+      XEUtils.chunk(['a', 'b', 'c', 'd'], NaN)
+    ).toEqual([['a'], ['b'], ['c'], ['d']])
+    expect(
+      XEUtils.chunk(['a', 'b', 'c', 'd'], -1)
+    ).toEqual([['a', 'b', 'c', 'd']])
   })
 
   test('zip()', () => {
@@ -2625,6 +2641,8 @@ describe('Array functions', () => {
     expect(
       XEUtils.findTree([{ a: 11 }], item => item.a === 99)
     ).toEqual(undefined)
+    // 回调无效 → TypeError
+    expect(() => XEUtils.findTree([{ children: [{ a: 1 }] }], null)).toThrow(TypeError)
   })
 
   test('eachTree()', () => {
@@ -2653,6 +2671,8 @@ describe('Array functions', () => {
       rest.push(item)
     })
     expect(rest).toEqual([])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.eachTree([{ children: [{ a: 1 }] }], null)).toThrow(TypeError)
   })
 
   test('mapTree()', () => {
@@ -2689,6 +2709,8 @@ describe('Array functions', () => {
     expect(
       XEUtils.mapTree([], item => item)
     ).toEqual([])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.mapTree([{ children: [{ a: 1 }] }], null)).toThrow(TypeError)
   })
 
   test('filterTree()', () => {
@@ -2764,6 +2786,8 @@ describe('Array functions', () => {
     expect(
       XEUtils.searchTree([], item => item)
     ).toEqual([])
+    // 回调无效 → TypeError
+    expect(() => XEUtils.searchTree([{ children: [{ a: 1 }] }], null)).toThrow(TypeError)
   })
 
   test('sortBy()', () => {

@@ -55,6 +55,8 @@ test('lastObjectEach()', () => {
   expect(
     rest
   ).toEqual([[44, 'd'], [33, 'c'], [22, 'b'], [11, 'a']])
+  // 回调无效 → TypeError
+  expect(() => XEUtils.lastObjectEach({ a: 11 }, null)).toThrow(TypeError)
 })
 
 test('merge()', () => {
@@ -226,6 +228,8 @@ test('mapEach()', () => {
   expect(keys).toEqual(['a', 'b', 'c'])
   // falsy 入参原样返回
   expect(XEUtils.mapEach(null, () => { throw new Error('should not run') })).toEqual(null)
+  // 回调无效 → TypeError
+  expect(() => XEUtils.mapEach(new Map([['a', 11]]), null)).toThrow(TypeError)
   expect(XEUtils.mapEach(undefined, () => { throw new Error('should not run') })).toEqual(undefined)
   // 空 Map
   const emptyRest = []
@@ -274,6 +278,8 @@ test('setEach()', () => {
   expect(vals).toEqual([11, 22, 33])
   expect(XEUtils.setEach(null, () => { throw new Error('should not run') })).toEqual(null)
   expect(XEUtils.setEach(undefined, () => { throw new Error('should not run') })).toEqual(undefined)
+  // 回调无效 → TypeError
+  expect(() => XEUtils.setEach(new Set([11]), null)).toThrow(TypeError)
 })
 
 test('lastSetEach()', () => {
@@ -292,4 +298,6 @@ test('lastSetEach()', () => {
   })
   expect(vals).toEqual([33, 22, 11])
   expect(() => XEUtils.lastSetEach(null, () => {})).toThrow(TypeError)
+  // 回调无效 → TypeError
+  expect(() => XEUtils.lastSetEach(new Set([11]), null)).toThrow(TypeError)
 })

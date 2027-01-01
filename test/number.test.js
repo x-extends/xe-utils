@@ -572,6 +572,9 @@ describe('Number functions', () => {
     expect(XEUtils.ceil(1234.5, -2)).toEqual(1235)
     expect(XEUtils.ceil(1.001, 2)).toEqual(1.01)
     expect(XEUtils.ceil(-1.5)).toEqual(-1)
+    // ±Infinity 原样透传
+    expect(XEUtils.ceil(Infinity)).toEqual(Infinity)
+    expect(XEUtils.ceil(-Infinity)).toEqual(-Infinity)
   })
 
   test('floor()', () => {
@@ -709,6 +712,9 @@ describe('Number functions', () => {
     expect(XEUtils.floor(1234.5, -2)).toEqual(1234)
     expect(XEUtils.floor(1.009, 2)).toEqual(1)
     expect(XEUtils.floor(-0.5)).toEqual(-1)
+    // ±Infinity 原样透传
+    expect(XEUtils.floor(Infinity)).toEqual(Infinity)
+    expect(XEUtils.floor(-Infinity)).toEqual(-Infinity)
   })
 
   test('toFixed()', () => {
@@ -1151,6 +1157,9 @@ describe('Number functions', () => {
     expect(XEUtils.add('a', 1)).toEqual(1)
     expect(XEUtils.add(undefined, 5)).toEqual(5)
     expect(XEUtils.add(1.234, 0.006)).toEqual(1.24)
+    // ±Infinity 参与精度运算 → NaN
+    expect(XEUtils.add(Infinity, 1)).toBeNaN()
+    expect(XEUtils.add(-Infinity, 1)).toBeNaN()
   })
 
   test('subtract()', () => {
@@ -1215,6 +1224,9 @@ describe('Number functions', () => {
     expect(XEUtils.subtract(NaN, 1)).toEqual(-1)
     expect(XEUtils.subtract(0.3, 0.1)).toEqual(0.2)
     expect(XEUtils.subtract(1, 0.9)).toEqual(0.1)
+    // ±Infinity 原样透传（未参与精度重排）
+    expect(XEUtils.subtract(Infinity, 1)).toEqual(Infinity)
+    expect(XEUtils.subtract(-Infinity, 1)).toEqual(-Infinity)
   })
 
   test('multiply()', () => {
@@ -1285,6 +1297,8 @@ describe('Number functions', () => {
     expect(XEUtils.multiply(NaN, 2)).toEqual(0)
     expect(XEUtils.multiply(0.07, 100)).toEqual(7)
     expect(XEUtils.multiply('6', '4')).toEqual(24)
+    // ±Infinity 参与精度运算 → NaN
+    expect(XEUtils.multiply(Infinity, 2)).toBeNaN()
   })
 
   test('divide()', () => {
