@@ -3519,10 +3519,15 @@ describe('Date functions', () => {
 
     // 6. 超大时间跨度（累积误差验证）
     // 1970-01-01 到 2000-01-01 (30年，含7个闰年，实际 10957 天)
-    // 30 * 365 = 10950 天，多出 7 天
+    const bigDiff = XEUtils.getDateDiff('1970-01-01', '2000-01-01')
+    expect(bigDiff.status).toEqual(true)
+    expect(bigDiff.done).toEqual(true)
+    expect(bigDiff.time).toEqual(new Date(2000, 0, 1).getTime() - new Date(1970, 0, 1).getTime())
+    expect(bigDiff.yyyy).toEqual(30)
     expect(
-      XEUtils.getDateDiff('1970-01-01', '2000-01-01')
-    ).toEqual({ status: true, done: true, time: 946684800000, yyyy: 30, MM: 0, dd: 7, HH: 0, mm: 0, ss: 0, S: 0 })
+      bigDiff.yyyy * 31536000000 + bigDiff.MM * 2592000000 + bigDiff.dd * 86400000 +
+      bigDiff.HH * 3600000 + bigDiff.mm * 60000 + bigDiff.ss * 1000 + bigDiff.S
+    ).toEqual(bigDiff.time)
 
     // 7. 时间戳输入
     expect(
@@ -3566,9 +3571,17 @@ describe('Date functions', () => {
     ).toEqual({ status: true, done: true, time: 31536000000, yyyy: 1, MM: 0, dd: 0, HH: 0, mm: 0, ss: 0, S: 0 })
 
     // 15. 恰好 30 天 → 1 个月整，无剩余
+    // 注意：Sydney 等时区 2017-04-02 结束夏令时，两端本地午夜的 UTC 偏移不同，
+    // time 可能不是精确 30 天毫秒数，因此用两端本地解析的时间戳差动态断言
+    const monthDiff = XEUtils.getDateDiff('2017-04-01', '2017-05-01')
+    expect(monthDiff.status).toEqual(true)
+    expect(monthDiff.done).toEqual(true)
+    expect(monthDiff.time).toEqual(new Date(2017, 4, 1).getTime() - new Date(2017, 3, 1).getTime())
+    expect(monthDiff.MM).toEqual(1)
     expect(
-      XEUtils.getDateDiff('2017-04-01', '2017-05-01')
-    ).toEqual({ status: true, done: true, time: 2592000000, yyyy: 0, MM: 1, dd: 0, HH: 0, mm: 0, ss: 0, S: 0 })
+      monthDiff.yyyy * 31536000000 + monthDiff.MM * 2592000000 + monthDiff.dd * 86400000 +
+      monthDiff.HH * 3600000 + monthDiff.mm * 60000 + monthDiff.ss * 1000 + monthDiff.S
+    ).toEqual(monthDiff.time)
 
     // 16. 恰好 1 小时
     expect(

@@ -1,6 +1,6 @@
 # xe-utils 项目规则与结构说明
 
-`xe-utils` 是一个 JavaScript 全能工具类库，提供 180 个公开方法，覆盖类型判断、对象、数组、日期、数字、字符串、函数、URL 与浏览器操作，支持按需加载。
+`xe-utils` 是一个 JavaScript 工具类库，提供 180 个公开方法，覆盖类型判断、对象、数组、日期、数字、字符串、函数、URL 与浏览器操作，支持按需加载。
 
 ## 1. 兼容性目标
 
@@ -100,10 +100,14 @@ xe-utils/
 
 - 测试框架 Jest（无独立 jest.config，使用默认约定），测试文件位于 `test/*.test.js`，统一 `const XEUtils = require('../src')`。
 - 8 个文件按模块划分：`array.test.js`、`base.test.js`、`date.test.js`、`function.test.js`、`locat.test.js`、`number.test.js`、`object.test.js`、`string.test.js`；以 `test('methodName()', () => { ... })` 组织。
-- 日期相关测试对时区敏感，CI 覆盖 UTC、Asia/Shanghai、Europe/Berlin、America/New_York 四个时区：
+- 日期相关测试对时区敏感，CI 覆盖 7 个时区，按维度选型：
+  - 基础：`UTC`（零偏移）、`Asia/Shanghai`（+8 无夏令时）
+  - 北半球夏令时：`Europe/Berlin`（+1/+2）、`America/New_York`（-5/-4）
+  - 半小时偏移：`Asia/Kolkata`（+5:30，覆盖 parseTimeZone 分钟算术）
+  - 南半球夏令时：`Australia/Sydney`（+10/+11，夏令时跨年 10月–4月）
+  - 极端偏移：`Pacific/Kiritimati`（+14，覆盖日期加减的跨天/跨月越界）
   - `npm test` = `npm run lib && jest`
-  - `npm run test:all-tz` = 构建后依次跑 `test:tz:utc`、`test:tz:shanghai`、`test:tz:berlin`、`test:tz:ny`
-- 修改方法行为时，先检查既有测试是否已固化旧行为，避免无意破坏契约；回归用例直接补充到对应测试文件，不新建临时复现文件。
+  - `npm run test:all-tz` = 构建后依次跑上述 7 个 `test:tz:*` 脚本
 
 ## 7. 代码风格与检查
 
