@@ -114,11 +114,12 @@ xe-utils/
 - 编码严格遵循 eslint 标准风格。
 - 常用命令：
   ```shell
-  npm install --legacy-peer-deps   # npm run update
+  npm run update                   # 安装依赖
   npm run lib                      # 构建全部产物
   npm test                         # 构建 + 全量测试
   npm run lint:es                  # eslint src/**
   npm run esfix                    # 自动修复
+  npm run test:all-tz              # 在不同时区执行测试用例
   ```
 - 只使用 eslint 相关命令，ox 只是作为保留，禁止执行
 
